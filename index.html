@@ -4929,7 +4929,7 @@ document.getElementById("saleAmountPaid").addEventListener("input", calculateSal
 document.getElementById("saleQuantity").addEventListener("input", calculateSaleTotal);
 document.getElementById("salePrice").addEventListener("input", calculateSaleTotal);
     
-// SAVE BUSINESS INFORMATION
+// SAVE BUSINESS INFORMATION AND PROCESS AFFILIATE REFERRAL
 document.getElementById("businessForm").addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -4943,7 +4943,8 @@ document.getElementById("businessForm").addEventListener("submit", async functio
         if (userError) throw userError;
         if (!user) throw new Error("Please log in again.");
 
-        const { error } = await supabaseClient
+        // SAVE BUSINESS AND GET ITS ID
+        const { data: business, error } = await supabaseClient
             .from("businesses")
             .insert({
                 owner_id: user.id,
@@ -4952,8 +4953,47 @@ document.getElementById("businessForm").addEventListener("submit", async functio
                 phone: document.getElementById("businessPhone").value.trim(),
                 address: document.getElementById("businessAddress").value.trim(),
                 currency_code: "SLE"
-            });
+            })
+            .select("id")
+            .single();
 
+        if (error) throw error;
+
+        // PROCESS AFFILIATE REFERRAL IF AVAILABLE
+        const referralCode = localStorage.getItem(
+            "smallBusinessReferralCode"
+        );
+
+        let referralMessage = "";
+
+        if (referralCode) {
+            const { data: referralResult, error: referralError } =
+                await supabaseClient.rpc("record_affiliate_referral", {
+                    p_business_id: business.id,
+                    p_referral_code: referralCode
+                });
+
+            if (referralError) {
+                console.error("Referral processing error:", referralError);
+                referralMessage =
+                    " Business saved, but referral processing needs attention.";
+            } else {
+                referralMessage = " " + referralResult;
+                localStorage.removeItem("smallBusinessReferralCode");
+            }
+        }
+
+        message.textContent =
+            "Business information saved successfully!" + referralMessage;
+
+        document.getElementById("businessSetupSection").style.display = "none";
+        document.querySelector("main.container").style.display = "block";
+
+    } catch (error) {
+        message.textContent = "Error: " + error.message;
+        console.error("Business registration error:", error);
+    }
+});
         if (error) throw error;
 
         message.textContent = "Business information saved successfully!";
