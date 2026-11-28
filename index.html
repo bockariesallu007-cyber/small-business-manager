@@ -1603,6 +1603,19 @@ footer {
 <script>
 let isRegistering = false;
 
+    // CAPTURE AND SAVE AFFILIATE REFERRAL CODE
+(function captureReferralCode() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const referralCode = urlParams.get("ref");
+
+    if (referralCode && referralCode.trim()) {
+        localStorage.setItem(
+            "smallBusinessReferralCode",
+            referralCode.trim()
+        );
+    }
+})();
+
 function toggleAuth() {
     isRegistering = !isRegistering;
 
