@@ -687,6 +687,37 @@ footer {
     </button>
 
 </section>
+
+<!-- ADMIN AFFILIATE MANAGEMENT SECTION -->
+<section id="adminAffiliateSection" class="container" style="display:none;">
+
+    <h2>🛡️ Affiliate Management</h2>
+
+    <div class="card">
+        <h3>Affiliate Applications</h3>
+
+        <p>Review, approve and manage affiliate accounts.</p>
+
+        <button type="button"
+            onclick="loadAdminAffiliates()"
+            style="background:#123c2c;color:white;width:100%;">
+            🔄 Refresh Applications
+        </button>
+
+        <p id="adminAffiliateMessage"></p>
+
+        <div id="adminAffiliateList">
+            Affiliate applications will appear here.
+        </div>
+    </div>
+
+    <button type="button"
+        onclick="closeAdminAffiliate()"
+        style="margin-top:20px;">
+        Back to Dashboard
+    </button>
+
+</section>
     
 <!-- INVENTORY SECTION -->
 <section id="inventorySection" class="container" style="display:none;">
