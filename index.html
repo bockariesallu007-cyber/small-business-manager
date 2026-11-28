@@ -4994,19 +4994,7 @@ document.getElementById("businessForm").addEventListener("submit", async functio
         console.error("Business registration error:", error);
     }
 });
-        if (error) throw error;
-
-        message.textContent = "Business information saved successfully!";
-
-        document.getElementById("businessSetupSection").style.display = "none";
-        document.querySelector("main.container").style.display = "block";
-
-    } catch (error) {
-        message.textContent = "Error: " + error.message;
-    }
-});
-
-
+      
 async function restoreLoginSession() {
     const { data, error } = await supabaseClient.auth.getSession();
 
