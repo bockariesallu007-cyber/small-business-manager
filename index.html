@@ -1816,6 +1816,154 @@ document.getElementById("dashboardBusinessType").textContent =
     }
 }
 
+// =====================================
+// ADMIN AFFILIATE MANAGEMENT
+// =====================================
+
+async function openAdminAffiliate() {
+    const { data: { user }, error } =
+        await supabaseClient.auth.getUser();
+
+    if (error || !user ||
+        user.id !== "3f2272cc-775c-4915-a1f3-89781e240519") {
+        alert("Access denied. Administrator only.");
+        return;
+    }
+
+    document.getElementById("adminAffiliateSection").style.display = "block";
+
+    document.getElementById("affiliateProgramSection").style.display = "none";
+
+    document.querySelector("main.container").style.display = "none";
+
+    await loadAdminAffiliates();
+}
+
+
+async function loadAdminAffiliates() {
+    const list = document.getElementById("adminAffiliateList");
+    const message = document.getElementById("adminAffiliateMessage");
+
+    list.innerHTML = "";
+    message.textContent = "Loading affiliate applications...";
+
+    const { data: { user }, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !user ||
+        user.id !== "3f2272cc-775c-4915-a1f3-89781e240519") {
+        message.textContent = "Access denied.";
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("affiliate_profiles")
+        .select("user_id, referral_code, status, created_at")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        message.textContent =
+            "Unable to load affiliates: " + error.message;
+        return;
+    }
+
+    message.textContent = data.length
+        ? data.length + " affiliate application(s) found."
+        : "No affiliate applications found.";
+
+    data.forEach(function (affiliate) {
+        const card = document.createElement("div");
+
+        card.style.border = "1px solid #ddd";
+        card.style.padding = "15px";
+        card.style.marginBottom = "12px";
+        card.style.borderRadius = "8px";
+
+        const userId = document.createElement("p");
+        userId.textContent = "User ID: " + affiliate.user_id;
+
+        const code = document.createElement("p");
+        code.textContent = "Referral Code: " + affiliate.referral_code;
+
+        const status = document.createElement("p");
+        status.textContent = "Status: " + affiliate.status.toUpperCase();
+
+        const date = document.createElement("p");
+        date.textContent = "Applied: " +
+            new Date(affiliate.created_at).toLocaleString();
+
+        card.appendChild(userId);
+        card.appendChild(code);
+        card.appendChild(status);
+        card.appendChild(date);
+
+        if (affiliate.status !== "active") {
+            const approveButton = document.createElement("button");
+            approveButton.textContent = "Approve Affiliate";
+            approveButton.onclick = function () {
+                reviewAffiliateStatus(affiliate.user_id, "active");
+            };
+            card.appendChild(approveButton);
+        }
+
+        if (affiliate.status !== "suspended") {
+            const suspendButton = document.createElement("button");
+            suspendButton.textContent = "Suspend Affiliate";
+            suspendButton.style.marginLeft = "8px";
+            suspendButton.onclick = function () {
+                reviewAffiliateStatus(affiliate.user_id, "suspended");
+            };
+            card.appendChild(suspendButton);
+        }
+
+        list.appendChild(card);
+    });
+}
+
+
+async function reviewAffiliateStatus(userId, decision) {
+    const action = decision === "active" ? "approve" : "suspend";
+
+    if (!confirm("Are you sure you want to " + action + " this affiliate?")) {
+        return;
+    }
+
+    const message = document.getElementById("adminAffiliateMessage");
+    message.textContent = "Updating affiliate status...";
+
+    const { data: { user }, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !user ||
+        user.id !== "3f2272cc-775c-4915-a1f3-89781e240519") {
+        message.textContent = "Access denied.";
+        return;
+    }
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_review_affiliate",
+        {
+            p_user_id: userId,
+            p_decision: decision
+        }
+    );
+
+    if (error) {
+        message.textContent =
+            "Update failed: " + error.message;
+        return;
+    }
+
+    message.textContent = data;
+    await loadAdminAffiliates();
+}
+
+
+function closeAdminAffiliate() {
+    document.getElementById("adminAffiliateSection").style.display = "none";
+    document.querySelector("main.container").style.display = "block";
+}
+    
 // OPEN AFFILIATE PROGRAM
 async function openAffiliateProgram() {
     document.querySelector("main.container").style.display = "none";
