@@ -1768,6 +1768,123 @@ document.getElementById("dashboardBusinessType").textContent =
     }
 }
 
+// OPEN AFFILIATE PROGRAM
+async function openAffiliateProgram() {
+    document.querySelector("main.container").style.display = "none";
+
+    const sections = [
+        "salesSection",
+        "salesHistorySection",
+        "inventorySection",
+        "expensesSection",
+        "customersSection",
+        "suppliersSection",
+        "reportsSection",
+        "receiptsSection",
+        "settingsSection"
+    ];
+
+    sections.forEach(id => {
+        const section = document.getElementById(id);
+        if (section) section.style.display = "none";
+    });
+
+    document.getElementById("affiliateProgramSection").style.display = "block";
+
+    await loadAffiliateStatus();
+}
+
+// CLOSE AFFILIATE PROGRAM
+function closeAffiliateProgram() {
+    document.getElementById("affiliateProgramSection").style.display = "none";
+    document.querySelector("main.container").style.display = "block";
+}
+
+// LOAD AFFILIATE APPLICATION STATUS
+async function loadAffiliateStatus() {
+    const status = document.getElementById("affiliateStatus");
+    const button = document.querySelector(
+        "#affiliateProgramSection button[onclick='applyForAffiliate()']"
+    );
+
+    status.textContent = "Checking your application...";
+    button.style.display = "none";
+
+    try {
+        const { data: { user }, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError) throw userError;
+        if (!user) throw new Error("Please log in again.");
+
+        const { data, error } = await supabaseClient
+            .from("affiliate_profiles")
+            .select("referral_code, status")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+            status.textContent = "You have not applied to become an affiliate.";
+            button.style.display = "block";
+            return;
+        }
+
+        if (data.status === "pending") {
+            status.textContent = "Your affiliate application is pending approval.";
+        } else if (data.status === "suspended") {
+            status.textContent = "Your affiliate account is suspended.";
+        } else if (data.status === "active") {
+            const referralLink =
+                window.location.origin +
+                window.location.pathname +
+                "?ref=" + encodeURIComponent(data.referral_code);
+
+            status.innerHTML =
+                "<strong>Application approved!</strong><br>" +
+                "Your referral code: <strong>" +
+                data.referral_code +
+                "</strong><br><br>" +
+                "Your referral link:<br>" +
+                '<input type="text" readonly value="' +
+                referralLink +
+                '" style="width:100%;padding:10px;">';
+        }
+
+    } catch (error) {
+        status.textContent = "Error: " + error.message;
+    }
+}
+
+// SUBMIT AFFILIATE APPLICATION
+async function applyForAffiliate() {
+    const message = document.getElementById("affiliateMessage");
+    const button = document.querySelector(
+        "#affiliateProgramSection button[onclick='applyForAffiliate()']"
+    );
+
+    button.disabled = true;
+    message.textContent = "Submitting your application...";
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "apply_for_affiliate"
+        );
+
+        if (error) throw error;
+
+        message.textContent = data;
+
+        await loadAffiliateStatus();
+
+    } catch (error) {
+        message.textContent = "Application error: " + error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+    
 // OPEN EXPENSES
 function openExpenses() {
     document.querySelector("main.container").style.display = "none";
