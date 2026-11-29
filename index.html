@@ -670,7 +670,8 @@ footer {
 
         <p>Withdraw your earned affiliate commissions.</p>
 
-        <form id="affiliateWithdrawalForm">
+        <form id="affiliateWithdrawalForm"
+      onsubmit="submitAffiliateWithdrawal(event)">
 
             <label>Withdrawal Amount (NLe)</label>
 
@@ -2291,6 +2292,13 @@ async function loadAffiliateStatus() {
         }
 
         if (data.status === "active") {
+            const withdrawalSection =
+    document.getElementById("affiliateWithdrawalSection");
+
+if (withdrawalSection) {
+    withdrawalSection.style.display = "block";
+    loadMyAffiliateWithdrawals();
+}
 
             const referralLink =
                 window.location.origin +
@@ -2460,6 +2468,140 @@ async function applyForAffiliate() {
         message.textContent = "Application error: " + error.message;
     } finally {
         button.disabled = false;
+    }
+}
+
+// =====================================
+// SUBMIT AFFILIATE WITHDRAWAL
+// =====================================
+
+async function submitAffiliateWithdrawal(event) {
+    event.preventDefault();
+
+    const message = document.getElementById("withdrawalMessage");
+    const submitButton = event.target.querySelector(
+        "button[type='submit']"
+    );
+
+    const amount = Number(
+        document.getElementById("withdrawalAmount").value
+    );
+
+    const method =
+        document.getElementById("withdrawalMethod").value;
+
+    const account =
+        document.getElementById("withdrawalAccount").value.trim();
+
+    if (!amount || amount <= 0 || !method || account.length < 4) {
+        message.textContent = "Please enter valid withdrawal details.";
+        return;
+    }
+
+    submitButton.disabled = true;
+    message.textContent = "Submitting withdrawal request...";
+
+    try {
+        const { data: { user }, error: authError } =
+            await supabaseClient.auth.getUser();
+
+        if (authError) throw authError;
+        if (!user) throw new Error("Please log in again.");
+
+        const { data, error } = await supabaseClient.rpc(
+            "submit_affiliate_withdrawal",
+            {
+                p_amount: amount,
+                p_payout_method: method,
+                p_payout_account: account
+            }
+        );
+
+        if (error) throw error;
+
+        message.textContent =
+            "Withdrawal request submitted successfully!";
+
+        event.target.reset();
+
+        await loadMyAffiliateWithdrawals();
+
+    } catch (error) {
+        message.textContent =
+            "Withdrawal error: " + error.message;
+    } finally {
+        submitButton.disabled = false;
+    }
+}
+
+
+// =====================================
+// LOAD MY WITHDRAWAL HISTORY
+// =====================================
+
+async function loadMyAffiliateWithdrawals() {
+    const list = document.getElementById(
+        "myAffiliateWithdrawalList"
+    );
+
+    list.textContent = "Loading withdrawal history...";
+
+    try {
+        const { data: { user }, error: authError } =
+            await supabaseClient.auth.getUser();
+
+        if (authError) throw authError;
+        if (!user) throw new Error("Please log in again.");
+
+        const { data, error } = await supabaseClient
+            .from("affiliate_withdrawals")
+            .select("amount, payout_method, status, created_at, admin_notes")
+            .eq("affiliate_user_id", user.id)
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        list.innerHTML = "";
+
+        if (!data || data.length === 0) {
+            list.textContent = "No withdrawal requests yet.";
+            return;
+        }
+
+        data.forEach(function(item) {
+            const card = document.createElement("div");
+
+            card.style.border = "1px solid #ddd";
+            card.style.padding = "12px";
+            card.style.marginTop = "10px";
+            card.style.borderRadius = "8px";
+
+            const details = document.createElement("p");
+
+            details.textContent =
+                "Amount: NLe " +
+                Number(item.amount).toFixed(2) +
+                " | Method: " +
+                item.payout_method.replace("_", " ").toUpperCase() +
+                " | Status: " +
+                item.status.toUpperCase() +
+                " | Date: " +
+                new Date(item.created_at).toLocaleDateString();
+
+            card.appendChild(details);
+
+            if (item.admin_notes) {
+                const notes = document.createElement("p");
+                notes.textContent = "Admin Notes: " + item.admin_notes;
+                card.appendChild(notes);
+            }
+
+            list.appendChild(card);
+        });
+
+    } catch (error) {
+        list.textContent =
+            "Unable to load withdrawal history: " + error.message;
     }
 }
     
