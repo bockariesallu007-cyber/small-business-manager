@@ -2022,30 +2022,162 @@ async function loadAffiliateStatus() {
         if (error) throw error;
 
         if (!data) {
-            status.textContent = "You have not applied to become an affiliate.";
+            status.textContent =
+                "You have not applied to become an affiliate.";
             button.style.display = "block";
             return;
         }
 
         if (data.status === "pending") {
-            status.textContent = "Your affiliate application is pending approval.";
-        } else if (data.status === "suspended") {
-            status.textContent = "Your affiliate account is suspended.";
-        } else if (data.status === "active") {
+            status.textContent =
+                "Your affiliate application is pending approval.";
+            return;
+        }
+
+        if (data.status === "suspended") {
+            status.textContent =
+                "Your affiliate account is suspended.";
+            return;
+        }
+
+        if (data.status === "active") {
+
             const referralLink =
                 window.location.origin +
                 window.location.pathname +
                 "?ref=" + encodeURIComponent(data.referral_code);
 
-            status.innerHTML =
-                "<strong>Application approved!</strong><br>" +
-                "Your referral code: <strong>" +
-                data.referral_code +
-                "</strong><br><br>" +
-                "Your referral link:<br>" +
-                '<input type="text" readonly value="' +
-                referralLink +
-                '" style="width:100%;padding:10px;">';
+            // LOAD REFERRAL COUNT
+            const { count: referralCount, error: referralError } =
+                await supabaseClient
+                    .from("affiliate_referrals")
+                    .select("*", { count: "exact", head: true })
+                    .eq("affiliate_user_id", user.id);
+
+            if (referralError) throw referralError;
+
+            // LOAD COMMISSION RECORDS
+            const { data: commissions, error: commissionError } =
+                await supabaseClient
+                    .from("affiliate_commissions")
+                    .select("commission_amount, status, created_at")
+                    .eq("affiliate_user_id", user.id)
+                    .order("created_at", { ascending: false });
+
+            if (commissionError) throw commissionError;
+
+            const records = commissions || [];
+
+            const totalEarnings = records.reduce(
+                (sum, item) => sum + Number(item.commission_amount || 0),
+                0
+            );
+
+            const paidEarnings = records
+                .filter(item => item.status === "paid")
+                .reduce(
+                    (sum, item) => sum + Number(item.commission_amount || 0),
+                    0
+                );
+
+            const pendingEarnings = records
+                .filter(item =>
+                    item.status === "pending" ||
+                    item.status === "approved"
+                )
+                .reduce(
+                    (sum, item) => sum + Number(item.commission_amount || 0),
+                    0
+                );
+
+            status.innerHTML = "";
+
+            const heading = document.createElement("h3");
+            heading.textContent = "Affiliate Dashboard";
+            status.appendChild(heading);
+
+            const code = document.createElement("p");
+            code.textContent = "Referral Code: " + data.referral_code;
+            status.appendChild(code);
+
+            const linkLabel = document.createElement("p");
+            linkLabel.textContent = "Your Referral Link:";
+            status.appendChild(linkLabel);
+
+            const linkInput = document.createElement("input");
+            linkInput.type = "text";
+            linkInput.readOnly = true;
+            linkInput.value = referralLink;
+            linkInput.style.width = "100%";
+            linkInput.style.padding = "10px";
+            status.appendChild(linkInput);
+
+            const copyButton = document.createElement("button");
+            copyButton.textContent = "Copy Referral Link";
+            copyButton.style.marginTop = "8px";
+
+            copyButton.onclick = async function () {
+                try {
+                    await navigator.clipboard.writeText(referralLink);
+                    copyButton.textContent = "Link Copied!";
+                } catch (error) {
+                    linkInput.select();
+                    document.execCommand("copy");
+                    copyButton.textContent = "Link Copied!";
+                }
+            };
+
+            status.appendChild(copyButton);
+
+            const stats = document.createElement("div");
+            stats.style.marginTop = "20px";
+
+            const referralStat = document.createElement("p");
+            referralStat.textContent =
+                "Total Referrals: " + (referralCount || 0);
+
+            const earningsStat = document.createElement("p");
+            earningsStat.textContent =
+                "Total Commission: NLe " + totalEarnings.toFixed(2);
+
+            const paidStat = document.createElement("p");
+            paidStat.textContent =
+                "Paid Commission: NLe " + paidEarnings.toFixed(2);
+
+            const pendingStat = document.createElement("p");
+            pendingStat.textContent =
+                "Unpaid Commission: NLe " + pendingEarnings.toFixed(2);
+
+            stats.appendChild(referralStat);
+            stats.appendChild(earningsStat);
+            stats.appendChild(paidStat);
+            stats.appendChild(pendingStat);
+
+            status.appendChild(stats);
+
+            const historyHeading = document.createElement("h3");
+            historyHeading.textContent = "Commission History";
+            status.appendChild(historyHeading);
+
+            if (records.length === 0) {
+                const empty = document.createElement("p");
+                empty.textContent = "No commission records yet.";
+                status.appendChild(empty);
+            }
+
+            records.forEach(function (item) {
+                const row = document.createElement("p");
+
+                row.textContent =
+                    "NLe " +
+                    Number(item.commission_amount).toFixed(2) +
+                    " - " +
+                    item.status.toUpperCase() +
+                    " - " +
+                    new Date(item.created_at).toLocaleDateString();
+
+                status.appendChild(row);
+            });
         }
 
     } catch (error) {
