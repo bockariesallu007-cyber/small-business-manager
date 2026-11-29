@@ -656,6 +656,13 @@ footer {
     🛡️ Affiliate Management
 </button>
 
+<button
+    id="adminPaymentSettingsButton"
+    onclick="openAdminPaymentSettings()"
+    style="display:none;background:#123c2c;color:white;margin-top:10px;">
+    💳 Payment Settings
+</button>
+    
     </section>
 
 </main>
@@ -1874,6 +1881,17 @@ const affiliateAdminButton =
 
 if (affiliateAdminButton) {
     affiliateAdminButton.style.display =
+        user && user.id === "3f2272cc-775c-4915-a1f3-89781e240519"
+            ? "block"
+            : "none";
+}
+
+// CHECK ADMIN PAYMENT SETTINGS ACCESS
+const paymentSettingsButton =
+    document.getElementById("adminPaymentSettingsButton");
+
+if (paymentSettingsButton) {
+    paymentSettingsButton.style.display =
         user && user.id === "3f2272cc-775c-4915-a1f3-89781e240519"
             ? "block"
             : "none";
