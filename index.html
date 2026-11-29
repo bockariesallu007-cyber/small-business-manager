@@ -717,6 +717,27 @@ footer {
         </div>
     </div>
 
+<!-- AFFILIATE WITHDRAWAL MANAGEMENT -->
+<div class="card" style="margin-top:25px;">
+
+    <h3>💰 Affiliate Withdrawal Requests</h3>
+
+    <p>Review, approve, reject and record affiliate payments.</p>
+
+    <button type="button"
+        onclick="loadAdminWithdrawals()"
+        style="background:#123c2c;color:white;width:100%;">
+        🔄 Refresh Withdrawal Requests
+    </button>
+
+    <p id="adminWithdrawalMessage"></p>
+
+    <div id="adminWithdrawalList">
+        Withdrawal requests will appear here.
+    </div>
+
+</div>
+    
     <button type="button"
         onclick="closeAdminAffiliate()"
         style="margin-top:20px;">
