@@ -1993,6 +1993,125 @@ document.getElementById("dashboardBusinessType").textContent =
     }
 }
 
+    // =====================================
+// ADMIN PAYMENT SETTINGS
+// =====================================
+
+async function openAdminPaymentSettings() {
+    const { data: { user }, error } =
+        await supabaseClient.auth.getUser();
+
+    if (error || !user ||
+        user.id !== "3f2272cc-775c-4915-a1f3-89781e240519") {
+        alert("Access denied. Administrator only.");
+        return;
+    }
+
+    document.getElementById("adminPaymentSettingsSection").style.display = "block";
+    document.getElementById("adminAffiliateSection").style.display = "none";
+    document.getElementById("affiliateProgramSection").style.display = "none";
+    document.querySelector("main.container").style.display = "none";
+
+    await loadAdminPaymentSettings();
+}
+
+
+// LOAD PAYMENT DETAILS
+async function loadAdminPaymentSettings() {
+    const message = document.getElementById("adminPaymentSettingsMessage");
+
+    message.textContent = "Loading payment details...";
+
+    try {
+        const { data, error } = await supabaseClient
+            .from("payment_settings")
+            .select("*")
+            .eq("id", true)
+            .single();
+
+        if (error) throw error;
+
+        document.getElementById("orangeMoneyName").value =
+            data.orange_money_name || "";
+
+        document.getElementById("orangeMoneyNumber").value =
+            data.orange_money_number || "";
+
+        document.getElementById("afrimoneyName").value =
+            data.afrimoney_name || "";
+
+        document.getElementById("afrimoneyNumber").value =
+            data.afrimoney_number || "";
+
+        document.getElementById("bankName").value =
+            data.bank_name || "";
+
+        document.getElementById("bankAccountName").value =
+            data.bank_account_name || "";
+
+        document.getElementById("bankAccountNumber").value =
+            data.bank_account_number || "";
+
+        message.textContent = "Payment details loaded.";
+
+    } catch (error) {
+        message.textContent =
+            "Unable to load payment details: " + error.message;
+    }
+}
+
+
+// SAVE PAYMENT DETAILS
+async function saveAdminPaymentSettings() {
+    const message = document.getElementById("adminPaymentSettingsMessage");
+
+    message.textContent = "Saving payment details...";
+
+    try {
+        const { data: { user }, error: authError } =
+            await supabaseClient.auth.getUser();
+
+        if (authError) throw authError;
+
+        if (!user ||
+            user.id !== "3f2272cc-775c-4915-a1f3-89781e240519") {
+            throw new Error("Administrator access required.");
+        }
+
+        const { error } = await supabaseClient
+            .from("payment_settings")
+            .upsert({
+                id: true,
+                orange_money_name: document.getElementById("orangeMoneyName").value.trim(),
+                orange_money_number: document.getElementById("orangeMoneyNumber").value.trim(),
+                afrimoney_name: document.getElementById("afrimoneyName").value.trim(),
+                afrimoney_number: document.getElementById("afrimoneyNumber").value.trim(),
+                bank_name: document.getElementById("bankName").value.trim(),
+                bank_account_name: document.getElementById("bankAccountName").value.trim(),
+                bank_account_number: document.getElementById("bankAccountNumber").value.trim(),
+                updated_by: user.id,
+                updated_at: new Date().toISOString()
+            }, {
+                onConflict: "id"
+            });
+
+        if (error) throw error;
+
+        message.textContent = "Payment details saved successfully!";
+
+    } catch (error) {
+        message.textContent =
+            "Unable to save payment details: " + error.message;
+    }
+}
+
+
+// CLOSE PAYMENT SETTINGS
+function closeAdminPaymentSettings() {
+    document.getElementById("adminPaymentSettingsSection").style.display = "none";
+    document.querySelector("main.container").style.display = "block";
+}
+
 // =====================================
 // ADMIN AFFILIATE MANAGEMENT
 // =====================================
