@@ -2379,6 +2379,83 @@ async function openAdminSubscriptionPayments() {
     await loadAdminSubscriptionPayments();
 }
 
+    // LOAD ADMIN SUBSCRIPTION PAYMENTS
+async function loadAdminSubscriptionPayments() {
+
+    const list = document.getElementById("adminSubscriptionPaymentsList");
+
+    list.textContent = "Loading payment requests...";
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("subscription_payments")
+            .select(`
+                id,
+                business_id,
+                plan_id,
+                amount,
+                payment_method,
+                transaction_reference,
+                status,
+                created_at,
+                businesses (
+                    business_name
+                )
+            `)
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            list.textContent = "No subscription payment requests found.";
+            return;
+        }
+
+        list.innerHTML = "";
+
+        data.forEach(payment => {
+
+            const card = document.createElement("div");
+            card.className = "card";
+            card.style.marginTop = "15px";
+
+            const businessName =
+                payment.businesses?.business_name || "Unknown Business";
+
+            card.innerHTML = `
+                <h3>${businessName}</h3>
+                <p>Plan: ${payment.plan_id.toUpperCase()}</p>
+                <p>Amount: NLe ${Number(payment.amount).toFixed(2)}</p>
+                <p>Payment Method: ${payment.payment_method.replace("_", " ")}</p>
+                <p>Transaction Reference: ${payment.transaction_reference}</p>
+                <p>Status: <strong>${payment.status.toUpperCase()}</strong></p>
+                <p>Date: ${new Date(payment.created_at).toLocaleString()}</p>
+
+                ${payment.status === "pending" ? `
+                    <button onclick="reviewAdminSubscriptionPayment('${payment.id}', 'verified')"
+                        style="background:green;color:white;">
+                        Verify Payment
+                    </button>
+
+                    <button onclick="reviewAdminSubscriptionPayment('${payment.id}', 'rejected')"
+                        style="background:#b00020;color:white;">
+                        Reject Payment
+                    </button>
+                ` : ""}
+            `;
+
+            list.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        list.textContent =
+            "Unable to load payment requests: " + error.message;
+
+    }
+}
 
 // CLOSE ADMIN SUBSCRIPTION PAYMENTS
 function closeAdminSubscriptionPayments() {
