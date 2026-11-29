@@ -2457,6 +2457,46 @@ async function loadAdminSubscriptionPayments() {
     }
 }
 
+// REVIEW ADMIN SUBSCRIPTION PAYMENT
+async function reviewAdminSubscriptionPayment(paymentId, decision) {
+
+    const action = decision === "verified" ? "verify" : "reject";
+
+    const confirmed = confirm(
+        "Are you sure you want to " + action + " this payment?"
+    );
+
+    if (!confirmed) return;
+
+    const message =
+        document.getElementById("adminSubscriptionPaymentsMessage");
+
+    message.textContent = "Processing payment review...";
+
+    try {
+
+        const { data, error } = await supabaseClient.rpc(
+            "review_subscription_payment",
+            {
+                p_payment_id: paymentId,
+                p_decision: decision
+            }
+        );
+
+        if (error) throw error;
+
+        message.textContent = data;
+
+        await loadAdminSubscriptionPayments();
+
+    } catch (error) {
+
+        message.textContent =
+            "Payment review failed: " + error.message;
+
+    }
+}
+    
 // CLOSE ADMIN SUBSCRIPTION PAYMENTS
 function closeAdminSubscriptionPayments() {
 
