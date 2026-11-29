@@ -965,6 +965,38 @@ footer {
     </button>
 
 </section>
+
+    <!-- ADMIN SUBSCRIPTION PAYMENTS SECTION -->
+<section id="adminSubscriptionPaymentsSection"
+         class="container"
+         style="display:none;">
+
+    <h2>💳 Subscription Payment Management</h2>
+
+    <div class="card">
+        <h3>Customer Payment Requests</h3>
+
+        <button type="button"
+                onclick="loadAdminSubscriptionPayments()"
+                style="background:#123c2c;color:white;width:100%;">
+            🔄 Refresh Payment Requests
+        </button>
+
+        <div id="adminSubscriptionPaymentsList"
+             style="margin-top:20px;">
+            Payment requests will appear here.
+        </div>
+    </div>
+
+    <p id="adminSubscriptionPaymentsMessage"></p>
+
+    <button type="button"
+            onclick="closeAdminSubscriptionPayments()"
+            style="margin-top:15px;">
+        Back to Dashboard
+    </button>
+
+</section>
     
 <!-- INVENTORY SECTION -->
 <section id="inventorySection" class="container" style="display:none;">
