@@ -836,6 +836,60 @@ footer {
     </button>
 
 </section>
+
+<!-- ADMIN PAYMENT SETTINGS SECTION -->
+<section id="adminPaymentSettingsSection" class="container" style="display:none;">
+
+    <h2>💳 Admin Payment Settings</h2>
+
+    <div class="card">
+        <h3>Orange Money Details</h3>
+
+        <label>Account Holder Name</label>
+        <input type="text" id="orangeMoneyName" placeholder="Enter account holder name">
+
+        <label>Orange Money Number</label>
+        <input type="text" id="orangeMoneyNumber" placeholder="Enter Orange Money number">
+    </div>
+
+    <div class="card">
+        <h3>Afrimoney Details</h3>
+
+        <label>Account Holder Name</label>
+        <input type="text" id="afrimoneyName" placeholder="Enter account holder name">
+
+        <label>Afrimoney Number</label>
+        <input type="text" id="afrimoneyNumber" placeholder="Enter Afrimoney number">
+    </div>
+
+    <div class="card">
+        <h3>Bank Transfer Details</h3>
+
+        <label>Bank Name</label>
+        <input type="text" id="bankName" placeholder="Enter bank name">
+
+        <label>Account Holder Name</label>
+        <input type="text" id="bankAccountName" placeholder="Enter account holder name">
+
+        <label>Bank Account Number</label>
+        <input type="text" id="bankAccountNumber" placeholder="Enter account number">
+    </div>
+
+    <button type="button"
+        onclick="saveAdminPaymentSettings()"
+        style="background:#123c2c;color:white;width:100%;margin-top:15px;">
+        💾 Save Payment Details
+    </button>
+
+    <p id="adminPaymentSettingsMessage"></p>
+
+    <button type="button"
+        onclick="closeAdminPaymentSettings()"
+        style="margin-top:15px;">
+        Back to Dashboard
+    </button>
+
+</section>
     
 <!-- INVENTORY SECTION -->
 <section id="inventorySection" class="container" style="display:none;">
