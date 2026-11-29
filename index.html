@@ -1979,7 +1979,153 @@ async function reviewAffiliateStatus(userId, decision) {
     await loadAdminAffiliates();
 }
 
+// =====================================
+// ADMIN AFFILIATE WITHDRAWAL MANAGEMENT
+// =====================================
 
+async function loadAdminWithdrawals() {
+    const message = document.getElementById("adminWithdrawalMessage");
+    const list = document.getElementById("adminWithdrawalList");
+
+    message.textContent = "Loading withdrawal requests...";
+    list.innerHTML = "";
+
+    const { data: { user }, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !user ||
+        user.id !== "3f2272cc-775c-4915-a1f3-89781e240519") {
+        message.textContent = "Access denied. Administrator only.";
+        return;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("affiliate_withdrawals")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        message.textContent = "Unable to load requests: " + error.message;
+        return;
+    }
+
+    message.textContent =
+        data.length + " withdrawal request(s) found.";
+
+    if (data.length === 0) {
+        list.textContent = "No withdrawal requests yet.";
+        return;
+    }
+
+    data.forEach(function (item) {
+        const card = document.createElement("div");
+
+        card.style.border = "1px solid #ddd";
+        card.style.padding = "15px";
+        card.style.marginBottom = "12px";
+        card.style.borderRadius = "8px";
+
+        function addLine(label, value) {
+            const p = document.createElement("p");
+            p.textContent = label + ": " + value;
+            card.appendChild(p);
+        }
+
+        addLine("Affiliate User ID", item.affiliate_user_id);
+        addLine("Amount", "NLe " + Number(item.amount).toFixed(2));
+        addLine("Payment Method", item.payout_method.replace("_", " ").toUpperCase());
+        addLine("Payment Account", item.payout_account);
+        addLine("Status", item.status.toUpperCase());
+        addLine("Request Date", new Date(item.created_at).toLocaleString());
+
+        if (item.admin_notes) {
+            addLine("Admin Notes", item.admin_notes);
+        }
+
+        if (item.status === "pending") {
+            const approve = document.createElement("button");
+            approve.textContent = "Approve";
+            approve.onclick = function () {
+                reviewAffiliateWithdrawal(item.id, "approved");
+            };
+
+            const reject = document.createElement("button");
+            reject.textContent = "Reject";
+            reject.style.marginLeft = "8px";
+            reject.onclick = function () {
+                reviewAffiliateWithdrawal(item.id, "rejected");
+            };
+
+            card.appendChild(approve);
+            card.appendChild(reject);
+        }
+
+        if (item.status === "approved") {
+            const paid = document.createElement("button");
+            paid.textContent = "Mark as Paid";
+            paid.onclick = function () {
+                reviewAffiliateWithdrawal(item.id, "paid");
+            };
+
+            card.appendChild(paid);
+        }
+
+        list.appendChild(card);
+    });
+}
+
+
+// REVIEW AFFILIATE WITHDRAWAL
+async function reviewAffiliateWithdrawal(withdrawalId, decision) {
+    const action = decision === "paid"
+        ? "mark this withdrawal as paid"
+        : decision === "approved"
+            ? "approve this withdrawal"
+            : "reject this withdrawal";
+
+    if (!confirm("Are you sure you want to " + action + "?")) {
+        return;
+    }
+
+    const message = document.getElementById("adminWithdrawalMessage");
+
+    message.textContent = "Updating withdrawal request...";
+
+    const { data: { user }, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !user ||
+        user.id !== "3f2272cc-775c-4915-a1f3-89781e240519") {
+        message.textContent = "Access denied.";
+        return;
+    }
+
+    const notes = prompt("Enter an optional administrator note:");
+
+    if (notes === null) {
+        message.textContent = "Action cancelled.";
+        return;
+    }
+
+    const { data, error } = await supabaseClient.rpc(
+        "admin_review_affiliate_withdrawal",
+        {
+            p_withdrawal_id: withdrawalId,
+            p_decision: decision,
+            p_admin_notes: notes.trim() || null
+        }
+    );
+
+    if (error) {
+        message.textContent = "Update failed: " + error.message;
+        return;
+    }
+
+    message.textContent = data;
+
+    await loadAdminWithdrawals();
+}
+    
 function closeAdminAffiliate() {
     document.getElementById("adminAffiliateSection").style.display = "none";
     document.querySelector("main.container").style.display = "block";
