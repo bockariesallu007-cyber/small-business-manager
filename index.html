@@ -754,6 +754,71 @@ footer {
 
 </div> 
 
+<!-- CUSTOMER SUBSCRIPTION SECTION -->
+<section id="subscriptionSection" class="container" style="display:none;">
+
+    <h2>💳 My Subscription</h2>
+
+    <div class="card">
+        <h3>Choose Your Subscription Plan</h3>
+
+        <label>Select Plan</label>
+        <select id="subscriptionPlanSelect" required style="width:100%;padding:12px;margin-bottom:15px;">
+            <option value="">Select a plan</option>
+            <option value="free">Free - NLe 0</option>
+            <option value="pro">Pro - NLe 50 / 30 Days</option>
+            <option value="business">Business - NLe 100 / 30 Days</option>
+        </select>
+
+        <p id="currentSubscriptionStatus">
+            Loading your subscription information...
+        </p>
+    </div>
+
+    <div class="card" id="subscriptionPaymentSection" style="display:none;margin-top:20px;">
+
+        <h3>Make Your Subscription Payment</h3>
+
+        <p id="subscriptionPaymentAmount"></p>
+
+        <label>Payment Method</label>
+        <select id="subscriptionPaymentMethod" required style="width:100%;padding:12px;margin-bottom:15px;">
+            <option value="">Select payment method</option>
+            <option value="orange_money">Orange Money</option>
+            <option value="afrimoney">Afrimoney</option>
+            <option value="bank_transfer">Bank Transfer</option>
+        </select>
+
+        <div id="subscriptionPaymentDetails" class="card">
+            Select a payment method to view payment details.
+        </div>
+
+        <form id="subscriptionPaymentForm" onsubmit="submitCustomerSubscriptionPayment(event)">
+
+            <label>Transaction Reference</label>
+            <input type="text" id="subscriptionTransactionReference"
+                placeholder="Enter your payment transaction reference"
+                required style="width:100%;padding:12px;margin-bottom:15px;">
+
+            <button type="submit"
+                style="background:#123c2c;color:white;width:100%;">
+                Submit Payment for Verification
+            </button>
+
+        </form>
+
+        <p id="subscriptionPaymentMessage"></p>
+
+    </div>
+
+    <button type="button"
+        onclick="closeSubscriptionPage()"
+        style="margin-top:20px;">
+        Back to Dashboard
+    </button>
+
+</section>
+    
 <!-- AFFILIATE PROGRAM SECTION -->
 <section id="affiliateProgramSection" class="container" style="display:none;">
 
