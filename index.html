@@ -660,6 +660,89 @@ footer {
 
 </main>
 
+   <!-- AFFILIATE WITHDRAWAL FORM -->
+<div id="affiliateWithdrawalSection"
+     style="display:none;margin-top:25px;">
+
+    <div class="card">
+
+        <h3>💰 Request Commission Withdrawal</h3>
+
+        <p>Withdraw your earned affiliate commissions.</p>
+
+        <form id="affiliateWithdrawalForm">
+
+            <label>Withdrawal Amount (NLe)</label>
+
+            <input
+                type="number"
+                id="withdrawalAmount"
+                min="1"
+                step="0.01"
+                placeholder="Enter amount"
+                required
+                style="width:100%;padding:12px;margin-bottom:15px;"
+            >
+
+            <label>Payment Method</label>
+
+            <select
+                id="withdrawalMethod"
+                required
+                style="width:100%;padding:12px;margin-bottom:15px;">
+
+                <option value="">Select payment method</option>
+                <option value="orange_money">Orange Money</option>
+                <option value="afrimoney">Afrimoney</option>
+                <option value="bank_transfer">Bank Transfer</option>
+
+            </select>
+
+            <label>Payment Account / Phone Number</label>
+
+            <input
+                type="text"
+                id="withdrawalAccount"
+                placeholder="Enter mobile money number or bank details"
+                required
+                style="width:100%;padding:12px;margin-bottom:15px;"
+            >
+
+            <button
+                type="submit"
+                style="background:#123c2c;color:white;width:100%;">
+
+                Submit Withdrawal Request
+
+            </button>
+
+        </form>
+
+        <p id="withdrawalMessage"></p>
+
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+
+        <h3>📋 My Withdrawal History</h3>
+
+        <button
+            type="button"
+            onclick="loadMyAffiliateWithdrawals()"
+            style="width:100%;background:#123c2c;color:white;">
+
+            Refresh Withdrawal History
+
+        </button>
+
+        <div id="myAffiliateWithdrawalList">
+            Your withdrawal history will appear here.
+        </div>
+
+    </div>
+
+</div> 
+
 <!-- AFFILIATE PROGRAM SECTION -->
 <section id="affiliateProgramSection" class="container" style="display:none;">
 
