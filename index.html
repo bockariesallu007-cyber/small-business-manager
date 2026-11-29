@@ -2061,6 +2061,231 @@ document.getElementById("dashboardBusinessType").textContent =
     }
 }
 
+// =====================================
+// CUSTOMER SUBSCRIPTION MANAGEMENT
+// =====================================
+
+let sbmSubscriptionBusinessId = null;
+
+
+// OPEN SUBSCRIPTION PAGE
+async function openSubscriptionPage() {
+    const section = document.getElementById("subscriptionSection");
+    const message = document.getElementById("currentSubscriptionStatus");
+
+    section.style.display = "block";
+    document.querySelector("main.container").style.display = "none";
+
+    message.textContent = "Loading subscription information...";
+
+    document.getElementById("subscriptionPaymentSection").style.display = "none";
+
+    try {
+        const { data: { user }, error: authError } =
+            await supabaseClient.auth.getUser();
+
+        if (authError) throw authError;
+        if (!user) throw new Error("Please log in again.");
+
+        const { data: business, error: businessError } =
+            await supabaseClient
+                .from("businesses")
+                .select("id")
+                .eq("owner_id", user.id)
+                .maybeSingle();
+
+        if (businessError) throw businessError;
+        if (!business) throw new Error("Business profile not found.");
+
+        sbmSubscriptionBusinessId = business.id;
+
+        const { data: subscription, error: subscriptionError } =
+            await supabaseClient
+                .from("business_subscriptions")
+                .select("plan_id, status, expires_at")
+                .eq("business_id", business.id)
+                .maybeSingle();
+
+        if (subscriptionError) throw subscriptionError;
+
+        if (subscription) {
+            message.textContent =
+                "Current Plan: " + subscription.plan_id.toUpperCase() +
+                " | Status: " + subscription.status.toUpperCase() +
+                (subscription.expires_at
+                    ? " | Expires: " +
+                      new Date(subscription.expires_at).toLocaleDateString()
+                    : "");
+        } else {
+            message.textContent = "Current Plan: FREE";
+        }
+
+        document.getElementById("subscriptionPlanSelect").value = "";
+
+        document.getElementById("subscriptionPlanSelect").onchange =
+            showSubscriptionPayment;
+
+        document.getElementById("subscriptionPaymentMethod").onchange =
+            loadCustomerPaymentDetails;
+
+    } catch (error) {
+        message.textContent =
+            "Unable to load subscription: " + error.message;
+    }
+}
+
+
+// SHOW PAYMENT SECTION
+function showSubscriptionPayment() {
+    const plan = document.getElementById("subscriptionPlanSelect").value;
+    const section = document.getElementById("subscriptionPaymentSection");
+    const amount = document.getElementById("subscriptionPaymentAmount");
+
+    section.style.display = "none";
+
+    if (plan === "pro") {
+        amount.textContent = "Subscription Amount: NLe 50.00 for 30 days";
+        section.style.display = "block";
+    } else if (plan === "business") {
+        amount.textContent = "Subscription Amount: NLe 100.00 for 30 days";
+        section.style.display = "block";
+    } else if (plan === "free") {
+        amount.textContent =
+            "The Free plan costs NLe 0.00. No payment is required.";
+        section.style.display = "none";
+
+        document.getElementById("currentSubscriptionStatus").textContent =
+            "Free plan selected. Free plan activation will be handled separately.";
+    }
+
+    document.getElementById("subscriptionPaymentDetails").textContent =
+        "Select a payment method to view payment details.";
+}
+
+
+// LOAD ADMIN PAYMENT DETAILS FOR CUSTOMER
+async function loadCustomerPaymentDetails() {
+    const method =
+        document.getElementById("subscriptionPaymentMethod").value;
+
+    const details =
+        document.getElementById("subscriptionPaymentDetails");
+
+    details.textContent = "Loading payment details...";
+
+    try {
+        const { data, error } = await supabaseClient
+            .from("payment_settings")
+            .select("*")
+            .eq("id", true)
+            .single();
+
+        if (error) throw error;
+
+        let account = "";
+
+        if (method === "orange_money") {
+            account =
+                "Orange Money\n" +
+                "Account Name: " + (data.orange_money_name || "Not provided") +
+                "\nNumber: " + (data.orange_money_number || "Not provided");
+
+        } else if (method === "afrimoney") {
+            account =
+                "Afrimoney\n" +
+                "Account Name: " + (data.afrimoney_name || "Not provided") +
+                "\nNumber: " + (data.afrimoney_number || "Not provided");
+
+        } else if (method === "bank_transfer") {
+            account =
+                "Bank Transfer\n" +
+                "Bank: " + (data.bank_name || "Not provided") +
+                "\nAccount Name: " + (data.bank_account_name || "Not provided") +
+                "\nAccount Number: " + (data.bank_account_number || "Not provided");
+
+        } else {
+            account = "Please select a payment method.";
+        }
+
+        details.textContent = account;
+
+    } catch (error) {
+        details.textContent =
+            "Unable to load payment details: " + error.message;
+    }
+}
+
+
+// SUBMIT CUSTOMER SUBSCRIPTION PAYMENT
+async function submitCustomerSubscriptionPayment(event) {
+    event.preventDefault();
+
+    const message =
+        document.getElementById("subscriptionPaymentMessage");
+
+    const plan =
+        document.getElementById("subscriptionPlanSelect").value;
+
+    const method =
+        document.getElementById("subscriptionPaymentMethod").value;
+
+    const reference =
+        document.getElementById("subscriptionTransactionReference").value.trim();
+
+    const button = event.target.querySelector("button[type='submit']");
+
+    if (!sbmSubscriptionBusinessId) {
+        message.textContent = "Business information is missing.";
+        return;
+    }
+
+    if (!["pro", "business"].includes(plan)) {
+        message.textContent = "Please select a paid subscription plan.";
+        return;
+    }
+
+    if (!method || reference.length < 4) {
+        message.textContent =
+            "Please select a payment method and enter a valid transaction reference.";
+        return;
+    }
+
+    button.disabled = true;
+    message.textContent = "Submitting payment for verification...";
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "submit_subscription_payment",
+            {
+                p_business_id: sbmSubscriptionBusinessId,
+                p_plan_id: plan,
+                p_payment_method: method,
+                p_transaction_reference: reference
+            }
+        );
+
+        if (error) throw error;
+
+        message.textContent =
+            "Payment submitted successfully. Please wait for administrator verification.";
+
+        event.target.reset();
+
+    } catch (error) {
+        message.textContent =
+            "Payment submission error: " + error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+
+
+// CLOSE SUBSCRIPTION PAGE
+function closeSubscriptionPage() {
+    document.getElementById("subscriptionSection").style.display = "none";
+    document.querySelector("main.container").style.display = "block";
+}
+    
     // =====================================
 // ADMIN PAYMENT SETTINGS
 // =====================================
