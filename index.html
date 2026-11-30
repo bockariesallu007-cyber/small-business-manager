@@ -5469,22 +5469,6 @@ async function generateReports() {
         message.textContent = "Start date cannot be after end date.";
         return;
     }
-
-// FREE PLAN: LIMIT REPORTS TO 7 DAYS
-if (customerPlan === "free") {
-
-    const selectedStart = new Date(startDate + "T00:00:00");
-    const selectedEnd = new Date(endDate + "T00:00:00");
-
-    const daysDifference =
-        Math.floor((selectedEnd - selectedStart) / 86400000) + 1;
-
-    if (daysDifference > 7) {
-        message.textContent =
-            "Free plan allows reports for a maximum of 7 days. Upgrade to Pro or Business for unlimited date ranges.";
-        return;
-    }
-}
     
     message.textContent = "Generating report...";
 
@@ -5527,6 +5511,22 @@ if (
     new Date(subscription.expires_at) > new Date()
 ) {
     customerPlan = subscription.plan_id;
+}
+
+        // FREE PLAN: LIMIT REPORTS TO 7 DAYS
+if (customerPlan === "free") {
+
+    const selectedStart = new Date(startDate + "T00:00:00");
+    const selectedEnd = new Date(endDate + "T00:00:00");
+
+    const daysDifference =
+        Math.floor((selectedEnd - selectedStart) / 86400000) + 1;
+
+    if (daysDifference > 7) {
+        message.textContent =
+            "Free plan allows reports for a maximum of 7 days. Upgrade to Pro or Business for unlimited date ranges.";
+        return;
+    }
 }
         
         // Calculate the day after the selected end date
