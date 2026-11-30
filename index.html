@@ -2182,15 +2182,18 @@ async function openSubscriptionPage() {
                 ? new Date(subscription.started_at)
                 : null;
 
-            let currentStatus = subscription.status.toUpperCase();
+           let currentStatus = subscription.status.toUpperCase();
+let currentPlan = subscription.plan_id.toUpperCase();
 
-            if (
-                subscription.status === "active" &&
-                expiryDate &&
-                expiryDate <= new Date()
-            ) {
-                currentStatus = "EXPIRED";
-            }
+if (
+    subscription.status === "active" &&
+    subscription.plan_id !== "free" &&
+    expiryDate &&
+    expiryDate <= new Date()
+) {
+    currentStatus = "EXPIRED";
+    currentPlan = "FREE";
+}
 
             message.innerHTML = `
                 <div class="card" style="margin-top:15px;">
@@ -2198,7 +2201,7 @@ async function openSubscriptionPage() {
                     <h3>📋 Your Subscription Details</h3>
 
                     <p><strong>Current Plan:</strong>
-                        ${subscription.plan_id.toUpperCase()}
+                        ${currentPlan}
                     </p>
 
                     <p><strong>Status:</strong>
