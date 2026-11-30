@@ -2245,6 +2245,73 @@ async function openSubscriptionPage() {
     }
 }
 
+    // LOAD CUSTOMER SUBSCRIPTION PAYMENT HISTORY
+async function loadCustomerSubscriptionHistory() {
+
+    const list = document.getElementById("customerSubscriptionHistoryList");
+
+    list.textContent = "Loading payment history...";
+
+    try {
+
+        if (!sbmSubscriptionBusinessId) {
+            throw new Error("Business profile not found.");
+        }
+
+        const { data, error } = await supabaseClient
+            .from("subscription_payments")
+            .select(`
+                plan_id,
+                amount,
+                payment_method,
+                transaction_reference,
+                status,
+                created_at
+            `)
+            .eq("business_id", sbmSubscriptionBusinessId)
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        list.innerHTML = "";
+
+        if (!data || data.length === 0) {
+            list.textContent = "You have no subscription payment history yet.";
+            return;
+        }
+
+        data.forEach(payment => {
+
+            const card = document.createElement("div");
+            card.className = "card";
+            card.style.marginTop = "12px";
+
+            const details = [
+                "Plan: " + payment.plan_id.toUpperCase(),
+                "Amount: NLe " + Number(payment.amount).toFixed(2),
+                "Payment Method: " + payment.payment_method.replace("_", " "),
+                "Transaction Reference: " + payment.transaction_reference,
+                "Status: " + payment.status.toUpperCase(),
+                "Date: " + new Date(payment.created_at).toLocaleString()
+            ];
+
+            details.forEach(detail => {
+                const paragraph = document.createElement("p");
+                paragraph.textContent = detail;
+                card.appendChild(paragraph);
+            });
+
+            list.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        list.textContent = "Unable to load payment history: " + error.message;
+
+    }
+}
+
 // SHOW PAYMENT SECTION
 function showSubscriptionPayment() {
     const plan = document.getElementById("subscriptionPlanSelect").value;
