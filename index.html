@@ -1827,6 +1827,56 @@ footer {
 
 </section>
 
+<!-- DATA EXPORT CENTRE -->
+<section id="dataExportSection" class="container" style="display:none;">
+
+    <h2>📥 Data Export Centre</h2>
+
+    <p>Download your business records in CSV format.</p>
+
+    <div class="card">
+        <h3>👥 Customer Records</h3>
+        <button onclick="exportBusinessData('customers')">
+            Download Customers
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>🛒 Sales Records</h3>
+        <button onclick="exportBusinessData('sales')">
+            Download Sales
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>📦 Inventory Records</h3>
+        <button onclick="exportBusinessData('products')">
+            Download Inventory
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>💰 Expense Records</h3>
+        <button onclick="exportBusinessData('expenses')">
+            Download Expenses
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>📊 Financial Report</h3>
+        <button onclick="exportBusinessData('financial')">
+            Download Financial Report
+        </button>
+    </div>
+
+    <p id="dataExportMessage"></p>
+
+    <button type="button" onclick="closeDataExport()">
+        Back to Dashboard
+    </button>
+
+</section>
+    
 <!-- RECEIPTS SECTION -->
 <section id="receiptsSection" class="container" style="display:none;">
 
