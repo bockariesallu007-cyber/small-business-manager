@@ -5470,6 +5470,22 @@ async function generateReports() {
         return;
     }
 
+// FREE PLAN: LIMIT REPORTS TO 7 DAYS
+if (customerPlan === "free") {
+
+    const selectedStart = new Date(startDate + "T00:00:00");
+    const selectedEnd = new Date(endDate + "T00:00:00");
+
+    const daysDifference =
+        Math.floor((selectedEnd - selectedStart) / 86400000) + 1;
+
+    if (daysDifference > 7) {
+        message.textContent =
+            "Free plan allows reports for a maximum of 7 days. Upgrade to Pro or Business for unlimited date ranges.";
+        return;
+    }
+}
+    
     message.textContent = "Generating report...";
 
     try {
