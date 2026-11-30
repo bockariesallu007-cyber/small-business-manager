@@ -2120,6 +2120,7 @@ let sbmSubscriptionBusinessId = null;
 
 // OPEN SUBSCRIPTION PAGE
 async function openSubscriptionPage() {
+
     const section = document.getElementById("subscriptionSection");
     const message = document.getElementById("currentSubscriptionStatus");
 
@@ -2131,6 +2132,7 @@ async function openSubscriptionPage() {
     document.getElementById("subscriptionPaymentSection").style.display = "none";
 
     try {
+
         const { data: { user }, error: authError } =
             await supabaseClient.auth.getUser();
 
@@ -2152,22 +2154,67 @@ async function openSubscriptionPage() {
         const { data: subscription, error: subscriptionError } =
             await supabaseClient
                 .from("business_subscriptions")
-                .select("plan_id, status, expires_at")
+                .select("plan_id, status, started_at, expires_at")
                 .eq("business_id", business.id)
                 .maybeSingle();
 
         if (subscriptionError) throw subscriptionError;
 
         if (subscription) {
-            message.textContent =
-                "Current Plan: " + subscription.plan_id.toUpperCase() +
-                " | Status: " + subscription.status.toUpperCase() +
-                (subscription.expires_at
-                    ? " | Expires: " +
-                      new Date(subscription.expires_at).toLocaleDateString()
-                    : "");
+
+            const expiryDate = subscription.expires_at
+                ? new Date(subscription.expires_at)
+                : null;
+
+            const startDate = subscription.started_at
+                ? new Date(subscription.started_at)
+                : null;
+
+            let currentStatus = subscription.status.toUpperCase();
+
+            if (
+                subscription.status === "active" &&
+                expiryDate &&
+                expiryDate <= new Date()
+            ) {
+                currentStatus = "EXPIRED";
+            }
+
+            message.innerHTML = `
+                <div class="card" style="margin-top:15px;">
+
+                    <h3>📋 Your Subscription Details</h3>
+
+                    <p><strong>Current Plan:</strong>
+                        ${subscription.plan_id.toUpperCase()}
+                    </p>
+
+                    <p><strong>Status:</strong>
+                        ${currentStatus}
+                    </p>
+
+                    <p><strong>Start Date:</strong>
+                        ${startDate ? startDate.toLocaleDateString() : "Not available"}
+                    </p>
+
+                    <p><strong>Expiry Date:</strong>
+                        ${expiryDate ? expiryDate.toLocaleDateString() : "No expiry"}
+                    </p>
+
+                </div>
+            `;
+
         } else {
-            message.textContent = "Current Plan: FREE";
+
+            message.innerHTML = `
+                <div class="card" style="margin-top:15px;">
+                    <h3>📋 Your Subscription Details</h3>
+                    <p><strong>Current Plan:</strong> FREE</p>
+                    <p><strong>Status:</strong> ACTIVE</p>
+                    <p><strong>Expiry Date:</strong> No expiry</p>
+                </div>
+            `;
+
         }
 
         document.getElementById("subscriptionPlanSelect").value = "";
@@ -2179,11 +2226,12 @@ async function openSubscriptionPage() {
             loadCustomerPaymentDetails;
 
     } catch (error) {
+
         message.textContent =
             "Unable to load subscription: " + error.message;
+
     }
 }
-
 
 // SHOW PAYMENT SECTION
 function showSubscriptionPayment() {
