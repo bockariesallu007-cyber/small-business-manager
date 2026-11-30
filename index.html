@@ -5098,6 +5098,27 @@ async function downloadCustomers() {
 
         if (businessError) throw businessError;
 
+        // CHECK SUBSCRIPTION BEFORE EXPORT
+const { data: subscription, error: subscriptionError } =
+    await supabaseClient
+        .from("business_subscriptions")
+        .select("plan_id, status, expires_at")
+        .eq("business_id", business.id)
+        .maybeSingle();
+
+if (subscriptionError) throw subscriptionError;
+
+if (
+    !subscription ||
+    !["pro", "business"].includes(subscription.plan_id) ||
+    subscription.status !== "active" ||
+    !subscription.expires_at ||
+    new Date(subscription.expires_at) <= new Date()
+) {
+    alert("Data export is available only to active Pro and Business subscribers. Please upgrade your subscription.");
+    return;
+}
+
         const { data: customers, error } = await supabaseClient
             .from("customers")
             .select("customer_name, phone, email, address, created_at")
