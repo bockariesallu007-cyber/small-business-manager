@@ -3658,6 +3658,83 @@ async function generateMonthlyReport() {
         message.textContent = error.message;
     }
 }
+
+    // OPEN DATA EXPORT CENTRE
+async function openDataExport() {
+
+    const message = document.getElementById("dataExportMessage");
+
+    message.textContent = "Checking subscription...";
+
+    try {
+
+        const { data: { user }, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError) throw userError;
+        if (!user) throw new Error("Please log in again.");
+
+        const { data: business, error: businessError } =
+            await supabaseClient
+                .from("businesses")
+                .select("id")
+                .eq("owner_id", user.id)
+                .single();
+
+        if (businessError) throw businessError;
+
+        const { data: subscription, error: subscriptionError } =
+            await supabaseClient
+                .from("business_subscriptions")
+                .select("plan_id, status, expires_at")
+                .eq("business_id", business.id)
+                .maybeSingle();
+
+        if (subscriptionError) throw subscriptionError;
+
+        if (
+            !subscription ||
+            !["pro", "business"].includes(subscription.plan_id) ||
+            subscription.status !== "active" ||
+            !subscription.expires_at ||
+            new Date(subscription.expires_at) <= new Date()
+        ) {
+            alert("Data Export Centre is available only to active Pro and Business subscribers. Please upgrade your subscription.");
+            message.textContent = "";
+            return;
+        }
+
+        document.querySelector("main.container").style.display = "none";
+
+        document.getElementById("salesSection").style.display = "none";
+        document.getElementById("salesHistorySection").style.display = "none";
+        document.getElementById("inventorySection").style.display = "none";
+        document.getElementById("expensesSection").style.display = "none";
+        document.getElementById("customersSection").style.display = "none";
+        document.getElementById("suppliersSection").style.display = "none";
+        document.getElementById("reportsSection").style.display = "none";
+        document.getElementById("receiptsSection").style.display = "none";
+        document.getElementById("settingsSection").style.display = "none";
+
+        document.getElementById("dataExportSection").style.display = "block";
+
+        message.textContent = "";
+
+    } catch (error) {
+
+        alert("Unable to open Data Export Centre: " + error.message);
+
+    }
+}
+
+
+// CLOSE DATA EXPORT CENTRE
+function closeDataExport() {
+
+    document.getElementById("dataExportSection").style.display = "none";
+
+    document.querySelector("main.container").style.display = "block";
+}
     
     // SAVE BUSINESS SETTINGS
 async function saveBusinessSettings(event) {
