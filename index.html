@@ -5487,7 +5487,32 @@ async function generateReports() {
                 .single();
 
         if (businessError) throw businessError;
+        
+// CHECK CUSTOMER SUBSCRIPTION PLAN
+const { data: subscription, error: subscriptionError } =
+    await supabaseClient
+        .from("business_subscriptions")
+        .select("plan_id, status, expires_at")
+        .eq("business_id", business.id)
+        .maybeSingle();
 
+if (subscriptionError) throw subscriptionError;
+
+// Default customers to FREE
+let customerPlan = "free";
+
+// Grant paid access only to an active, unexpired subscription
+if (
+    subscription &&
+    subscription.status === "active" &&
+    subscription.plan_id &&
+    ["pro", "business"].includes(subscription.plan_id) &&
+    subscription.expires_at &&
+    new Date(subscription.expires_at) > new Date()
+) {
+    customerPlan = subscription.plan_id;
+}
+        
         // Calculate the day after the selected end date
         const [year, month, day] = endDate.split("-").map(Number);
 
