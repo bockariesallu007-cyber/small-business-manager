@@ -2229,6 +2229,8 @@ async function openSubscriptionPage() {
 
         }
 
+        await loadCustomerSubscriptionHistory();
+
         document.getElementById("subscriptionPlanSelect").value = "";
 
         document.getElementById("subscriptionPlanSelect").onchange =
