@@ -3538,6 +3538,76 @@ async function openReports() {
         monthlyButton.style.display = "none";
     }
 }
+
+// GENERATE MONTHLY REPORT
+async function generateMonthlyReport() {
+
+    const message = document.getElementById("reportsMessage");
+
+    try {
+
+        const { data: { user }, error: userError } =
+            await supabaseClient.auth.getUser();
+
+        if (userError) throw userError;
+        if (!user) throw new Error("Please log in again.");
+
+        const { data: business, error: businessError } =
+            await supabaseClient
+                .from("businesses")
+                .select("id")
+                .eq("owner_id", user.id)
+                .single();
+
+        if (businessError) throw businessError;
+
+        const { data: subscription, error: subscriptionError } =
+            await supabaseClient
+                .from("business_subscriptions")
+                .select("plan_id, status, expires_at")
+                .eq("business_id", business.id)
+                .maybeSingle();
+
+        if (subscriptionError) throw subscriptionError;
+
+        if (
+            !subscription ||
+            !["pro", "business"].includes(subscription.plan_id) ||
+            subscription.status !== "active" ||
+            !subscription.expires_at ||
+            new Date(subscription.expires_at) <= new Date()
+        ) {
+            throw new Error(
+                "Monthly reports require an active Pro or Business subscription."
+            );
+        }
+
+        const today = new Date();
+
+        const firstDay = new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            1
+        );
+
+        const formatDate = date =>
+            date.getFullYear() + "-" +
+            String(date.getMonth() + 1).padStart(2, "0") + "-" +
+            String(date.getDate()).padStart(2, "0");
+
+        document.getElementById("reportStartDate").value =
+            formatDate(firstDay);
+
+        document.getElementById("reportEndDate").value =
+            formatDate(today);
+
+        await generateReports();
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+    
     // SAVE BUSINESS SETTINGS
 async function saveBusinessSettings(event) {
     event.preventDefault();
