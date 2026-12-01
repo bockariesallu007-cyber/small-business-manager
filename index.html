@@ -3814,6 +3814,25 @@ function downloadCSV(filename, rows) {
 
     URL.revokeObjectURL(url);
 }
+
+    // EXPORT CUSTOMER RECORDS
+async function exportCustomers(businessId) {
+
+    const { data: customers, error } = await supabaseClient
+        .from("customers")
+        .select("customer_name, phone, email, address, created_at")
+        .eq("business_id", businessId)
+        .order("customer_name");
+
+    if (error) throw error;
+
+    if (!customers || customers.length === 0) {
+        alert("No customer records found.");
+        return;
+    }
+
+    downloadCSV("Customers_Records.csv", customers);
+}
     
     // SAVE BUSINESS SETTINGS
 async function saveBusinessSettings(event) {
