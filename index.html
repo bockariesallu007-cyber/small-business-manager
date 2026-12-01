@@ -2371,13 +2371,13 @@ async function checkBusinessProfile() {
     const { data: { user } } = await supabaseClient.auth.getUser();
 
 // CHECK ADMIN AFFILIATE ACCESS
-const affiliateAdminButton =
-    document.getElementById("adminAffiliateButton");
+const affiliateAdminCard =
+    document.getElementById("adminAffiliateCard");
 
-if (affiliateAdminButton) {
-    affiliateAdminButton.style.display =
+if (affiliateAdminCard) {
+    affiliateAdminCard.style.display =
         user && user.id === "3f2272cc-775c-4915-a1f3-89781e240519"
-            ? "block"
+            ? "flex"
             : "none";
 }
 
