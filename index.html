@@ -745,35 +745,105 @@ html, body {
 
 <section class="menu">
 
-    <button id="salesMenuButton" onclick="openSales()">🛒 Sales</button>
-    <button onclick="openSalesHistory()">📋 Sales History</button>
-    <button onclick="openInventory()">📦 Inventory</button>
-    <button onclick="openExpenses()">💰 Expenses</button>
-    <button onclick="openCustomers()">👥 Customers</button>
-    <button onclick="openSuppliers()">🚚 Suppliers</button>
-    <button onclick="openReports()">📊 Reports</button>
-    <button onclick="openDataExport()">📥 Data Export Centre</button>
-    <button onclick="openReceipts()">🧾 Receipts</button>
-    <button onclick="openSettings()">⚙️ Settings</button>
-    <button onclick="openSubscriptionPage()">
-    💳 My Subscription
-</button>
-    <button onclick="openAffiliateProgram()">🤝 Affiliate Program</button>
-    <button
-    id="adminAffiliateButton"
-    onclick="openAdminAffiliate()"
-    style="display:none;background:#123c2c;color:white;">
-    🛡️ Affiliate Management
-</button>
+    <div class="menu-card">
+        <div class="menu-icon">🛒</div>
+        <h3>Sales</h3>
+        <p>Record customer purchases, manage payments and track daily sales.</p>
+        <button id="salesMenuButton" class="menu-action" onclick="openSales()">Open Sales →</button>
+    </div>
 
-<button
-    id="adminPaymentSettingsButton"
-    onclick="openAdminPaymentSettings()"
-    style="display:none;background:#123c2c;color:white;margin-top:10px;">
-    💳 Payment Settings
-</button>
-    
-    </section>
+    <div class="menu-card">
+        <div class="menu-icon">📋</div>
+        <h3>Sales History</h3>
+        <p>Review previous transactions, payments and outstanding balances.</p>
+        <button class="menu-action" onclick="openSalesHistory()">View History →</button>
+    </div>
+
+    <div class="menu-card">
+        <div class="menu-icon">📦</div>
+        <h3>Inventory</h3>
+        <p>Add products, update stock quantities and monitor your inventory.</p>
+        <button class="menu-action" onclick="openInventory()">Manage Inventory →</button>
+    </div>
+
+    <div class="menu-card">
+        <div class="menu-icon">💰</div>
+        <h3>Expenses</h3>
+        <p>Record business expenses and monitor your spending.</p>
+        <button class="menu-action" onclick="openExpenses()">Manage Expenses →</button>
+    </div>
+
+    <div class="menu-card">
+        <div class="menu-icon">👥</div>
+        <h3>Customers</h3>
+        <p>Manage customer information, credit sales and repayments.</p>
+        <button class="menu-action" onclick="openCustomers()">View Customers →</button>
+    </div>
+
+    <div class="menu-card">
+        <div class="menu-icon">🚚</div>
+        <h3>Suppliers</h3>
+        <p>Keep supplier details organised and manage supplier relationships.</p>
+        <button class="menu-action" onclick="openSuppliers()">View Suppliers →</button>
+    </div>
+
+    <div class="menu-card">
+        <div class="menu-icon">📊</div>
+        <h3>Reports</h3>
+        <p>Analyse business performance, sales, expenses and profits.</p>
+        <button class="menu-action" onclick="openReports()">Generate Reports →</button>
+    </div>
+
+    <div class="menu-card">
+        <div class="menu-icon">📥</div>
+        <h3>Data Export Centre</h3>
+        <p>Export and download your business records and information.</p>
+        <button class="menu-action" onclick="openDataExport()">Export Data →</button>
+    </div>
+
+    <div class="menu-card">
+        <div class="menu-icon">🧾</div>
+        <h3>Receipts</h3>
+        <p>Access sales receipts and keep transaction records organised.</p>
+        <button class="menu-action" onclick="openReceipts()">View Receipts →</button>
+    </div>
+
+    <div class="menu-card">
+        <div class="menu-icon">⚙️</div>
+        <h3>Settings</h3>
+        <p>Manage your business information and application preferences.</p>
+        <button class="menu-action" onclick="openSettings()">Open Settings →</button>
+    </div>
+
+    <div class="menu-card">
+        <div class="menu-icon">💳</div>
+        <h3>My Subscription</h3>
+        <p>View your subscription plan, payment status and available features.</p>
+        <button class="menu-action" onclick="openSubscriptionPage()">View Subscription →</button>
+    </div>
+
+    <div class="menu-card">
+        <div class="menu-icon">🤝</div>
+        <h3>Affiliate Program</h3>
+        <p>Refer businesses and earn commissions through the affiliate programme.</p>
+        <button class="menu-action" onclick="openAffiliateProgram()">Explore Program →</button>
+    </div>
+
+    <div class="menu-card" id="adminAffiliateCard" style="display:none;">
+        <div class="menu-icon">🛡️</div>
+        <h3>Affiliate Management</h3>
+        <p>Review affiliate applications, referrals and commission records.</p>
+        <button id="adminAffiliateButton" class="menu-action" onclick="openAdminAffiliate()">Manage Affiliates →</button>
+    </div>
+
+    <div class="menu-card" id="adminPaymentSettingsCard" style="display:none;">
+        <div class="menu-icon">💳</div>
+        <h3>Payment Settings</h3>
+        <p>Manage subscription payment methods and payment instructions.</p>
+        <button id="adminPaymentSettingsButton" class="menu-action" onclick="openAdminPaymentSettings()">Manage Payments →</button>
+    </div>
+
+</section>
 
     <button
     id="adminSubscriptionPaymentsButton"
