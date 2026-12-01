@@ -6067,7 +6067,7 @@ async function loadSuppliers() {
 document.getElementById("suppliersForm")
     .addEventListener("submit", saveSupplier);
     
-    // GENERATE BUSINESS REPORTS
+// GENERATE BUSINESS REPORTS
 async function generateReports() {
     const message = document.getElementById("reportsMessage");
 
@@ -6083,118 +6083,32 @@ async function generateReports() {
         message.textContent = "Start date cannot be after end date.";
         return;
     }
-    
+
     message.textContent = "Generating report...";
 
     try {
-        const { data: { user }, error: userError } =
-            await supabaseClient.auth.getUser();
-
-        if (userError) throw userError;
-        if (!user) throw new Error("Please log in again.");
-
-        const { data: business, error: businessError } =
-            await supabaseClient
-                .from("businesses")
-                .select("id")
-                .eq("owner_id", user.id)
-                .single();
-
-        if (businessError) throw businessError;
-        
-// CHECK CUSTOMER SUBSCRIPTION PLAN
-const { data: subscription, error: subscriptionError } =
-    await supabaseClient
-        .from("business_subscriptions")
-        .select("plan_id, status, expires_at")
-        .eq("business_id", business.id)
-        .maybeSingle();
-
-if (subscriptionError) throw subscriptionError;
-
-// Default customers to FREE
-let customerPlan = "free";
-
-// Grant paid access only to an active, unexpired subscription
-if (
-    subscription &&
-    subscription.status === "active" &&
-    subscription.plan_id &&
-    ["pro", "business"].includes(subscription.plan_id) &&
-    subscription.expires_at &&
-    new Date(subscription.expires_at) > new Date()
-) {
-    customerPlan = subscription.plan_id;
-}
-
-        // FREE PLAN: LIMIT REPORTS TO 7 DAYS
-if (customerPlan === "free") {
-
-    const selectedStart = new Date(startDate + "T00:00:00");
-    const selectedEnd = new Date(endDate + "T00:00:00");
-
-    const daysDifference =
-        Math.floor((selectedEnd - selectedStart) / 86400000) + 1;
-
-    if (daysDifference > 7) {
-        message.textContent =
-            "Free plan allows reports for a maximum of 7 days. Upgrade to Pro or Business for unlimited date ranges.";
-        return;
-    }
-}
-        
-        // Calculate the day after the selected end date
-        const [year, month, day] = endDate.split("-").map(Number);
-
-        const endExclusive = new Date(
-            Date.UTC(year, month - 1, day + 1)
-        ).toISOString().slice(0, 10);
-
-        // LOAD SALES
-        const { data: sales, error: salesError } =
-            await supabaseClient
-                .from("sales")
-                .select("total_amount")
-                .eq("business_id", business.id)
-                .gte("sale_date", startDate)
-                .lt("sale_date", endExclusive);
-
-        if (salesError) throw salesError;
-
-        // LOAD EXPENSES
-        const { data: expenses, error: expensesError } =
-            await supabaseClient
-                .from("expenses")
-                .select("amount")
-                .eq("business_id", business.id)
-                .gte("expense_date", startDate)
-                .lt("expense_date", endExclusive);
-
-        if (expensesError) throw expensesError;
-
-        // CALCULATE TOTALS
-        const totalSales = (sales || []).reduce(
-            (sum, sale) => sum + Number(sale.total_amount || 0), 0
+        const { data: report, error } = await supabaseClient.rpc(
+            "generate_business_report",
+            {
+                p_start_date: startDate,
+                p_end_date: endDate
+            }
         );
 
-        const totalExpenses = (expenses || []).reduce(
-            (sum, expense) => sum + Number(expense.amount || 0), 0
-        );
+        if (error) throw error;
+        if (!report) throw new Error("No report data returned.");
 
-        const profit = totalSales - totalExpenses;
-
-        // DISPLAY RESULTS
         document.getElementById("reportTotalSales").textContent =
-            "NLe " + totalSales.toFixed(2);
+            "NLe " + Number(report.Total_Sales || 0).toFixed(2);
 
         document.getElementById("reportTotalExpenses").textContent =
-            "NLe " + totalExpenses.toFixed(2);
+            "NLe " + Number(report.Total_Expenses || 0).toFixed(2);
 
         document.getElementById("reportTotalProfit").textContent =
-            "NLe " + profit.toFixed(2);
+            "NLe " + Number(report.Profit || 0).toFixed(2);
 
         document.getElementById("reportTransactions").textContent =
-            (sales || []).length;
+            report.Sales_Transactions || 0;
 
         message.textContent =
             "Report generated successfully for " +
@@ -6205,7 +6119,6 @@ if (customerPlan === "free") {
         console.error("Report generation error:", error);
     }
 }
-
  // LOAD SALES FOR RECEIPTS
 async function loadReceiptSales() {
     const select = document.getElementById("receiptSaleSelect");
