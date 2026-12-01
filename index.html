@@ -3735,6 +3735,48 @@ function closeDataExport() {
 
     document.querySelector("main.container").style.display = "block";
 }
+
+// CHECK DATA EXPORT SUBSCRIPTION
+async function checkDataExportAccess() {
+
+    const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError) throw userError;
+    if (!user) throw new Error("Please log in again.");
+
+    const { data: business, error: businessError } =
+        await supabaseClient
+            .from("businesses")
+            .select("id")
+            .eq("owner_id", user.id)
+            .single();
+
+    if (businessError) throw businessError;
+
+    const { data: subscription, error: subscriptionError } =
+        await supabaseClient
+            .from("business_subscriptions")
+            .select("plan_id, status, expires_at")
+            .eq("business_id", business.id)
+            .maybeSingle();
+
+    if (subscriptionError) throw subscriptionError;
+
+    if (
+        !subscription ||
+        !["pro", "business"].includes(subscription.plan_id) ||
+        subscription.status !== "active" ||
+        !subscription.expires_at ||
+        new Date(subscription.expires_at) <= new Date()
+    ) {
+        throw new Error(
+            "Data export is available only to active Pro and Business subscribers."
+        );
+    }
+
+    return business.id;
+}
     
     // SAVE BUSINESS SETTINGS
 async function saveBusinessSettings(event) {
