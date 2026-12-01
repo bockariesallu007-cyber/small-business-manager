@@ -3954,6 +3954,71 @@ async function exportExpenses(businessId) {
 
     downloadCSV("Expense_Records.csv", rows);
 }
+
+    // EXPORT FINANCIAL REPORT
+async function exportFinancialReport(businessId) {
+
+    const startDate = document.getElementById("reportStartDate").value;
+    const endDate = document.getElementById("reportEndDate").value;
+
+    if (!startDate || !endDate) {
+        alert("Please select both start and end dates in Reports first.");
+        return;
+    }
+
+    if (startDate > endDate) {
+        alert("Start date cannot be after end date.");
+        return;
+    }
+
+    const [year, month, day] = endDate.split("-").map(Number);
+
+    const endExclusive = new Date(
+        Date.UTC(year, month - 1, day + 1)
+    ).toISOString().slice(0, 10);
+
+    const { data: sales, error: salesError } =
+        await supabaseClient
+            .from("sales")
+            .select("total_amount")
+            .eq("business_id", businessId)
+            .gte("sale_date", startDate)
+            .lt("sale_date", endExclusive);
+
+    if (salesError) throw salesError;
+
+    const { data: expenses, error: expensesError } =
+        await supabaseClient
+            .from("expenses")
+            .select("amount")
+            .eq("business_id", businessId)
+            .gte("expense_date", startDate)
+            .lt("expense_date", endExclusive);
+
+    if (expensesError) throw expensesError;
+
+    const totalSales = (sales || []).reduce(
+        (sum, sale) => sum + Number(sale.total_amount || 0), 0
+    );
+
+    const totalExpenses = (expenses || []).reduce(
+        (sum, expense) => sum + Number(expense.amount || 0), 0
+    );
+
+    const profit = totalSales - totalExpenses;
+
+    const rows = [{
+        Start_Date: startDate,
+        End_Date: endDate,
+        Total_Sales: totalSales.toFixed(2),
+        Total_Expenses: totalExpenses.toFixed(2),
+        Profit: profit.toFixed(2),
+        Sales_Transactions: (sales || []).length,
+        Currency: "NLe"
+    }];
+
+    downloadCSV("Financial_Report.csv", rows);
+}
     
     // SAVE BUSINESS SETTINGS
 async function saveBusinessSettings(event) {
