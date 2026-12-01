@@ -545,6 +545,94 @@ html, body {
     transform: translateY(-2px);
 }
 
+    /* PROFESSIONAL MENU CARDS */
+
+#dashboardSection .menu {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+#dashboardSection .menu-card {
+    background: #ffffff;
+    border: 1px solid #dbe4ed;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 18px rgba(7,90,170,0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#dashboardSection .menu-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(7,90,170,0.14);
+}
+
+#dashboardSection .menu-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef5ff;
+    border-radius: 12px;
+    font-size: 25px;
+    margin-bottom: 14px;
+}
+
+#dashboardSection .menu-card h3 {
+    color: #075aaa;
+    font-size: 18px;
+    margin: 0 0 9px;
+}
+
+#dashboardSection .menu-card p {
+    color: #667085;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 20px;
+    flex-grow: 1;
+}
+
+#dashboardSection .menu-card .menu-action {
+    width: 100%;
+    background: #075aaa !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: auto;
+}
+
+#dashboardSection .menu-card .menu-action:hover {
+    background: #064987 !important;
+}
+
+@media (max-width: 600px) {
+    #dashboardSection .menu {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    #dashboardSection .menu-card {
+        padding: 15px;
+    }
+
+    #dashboardSection .menu-card h3 {
+        font-size: 16px;
+    }
+
+    #dashboardSection .menu-card p {
+        font-size: 13px;
+    }
+}
+
 @media (max-width: 600px) {
     #dashboardSection .dashboard,
     #dashboardSection .menu {
