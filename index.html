@@ -3833,6 +3833,55 @@ async function exportCustomers(businessId) {
 
     downloadCSV("Customers_Records.csv", customers);
 }
+
+    // EXPORT SALES RECORDS
+async function exportSales(businessId) {
+
+    const { data: sales, error } = await supabaseClient
+        .from("sales")
+        .select(`
+            id,
+            sale_date,
+            total_amount,
+            amount_paid,
+            payment_method,
+            status,
+            repayment_due_date,
+            customer:customers (customer_name, phone),
+            sale_items (product_name, quantity)
+        `)
+        .eq("business_id", businessId)
+        .order("sale_date", { ascending: false });
+
+    if (error) throw error;
+
+    if (!sales || sales.length === 0) {
+        alert("No sales records found.");
+        return;
+    }
+
+    const rows = sales.map(sale => ({
+        Sale_ID: sale.id,
+        Sale_Date: sale.sale_date,
+        Customer: sale.customer?.customer_name || "Walk-in Customer",
+        Customer_Phone: sale.customer?.phone || "",
+        Products: (sale.sale_items || [])
+            .map(item => item.product_name + " (Qty: " + item.quantity + ")")
+            .join("; "),
+        Total_Amount: Number(sale.total_amount || 0).toFixed(2),
+        Amount_Paid: Number(sale.amount_paid || 0).toFixed(2),
+        Outstanding_Balance: Math.max(
+            0,
+            Number(sale.total_amount || 0) -
+            Number(sale.amount_paid || 0)
+        ).toFixed(2),
+        Payment_Method: sale.payment_method || "",
+        Status: sale.status || "",
+        Repayment_Due_Date: sale.repayment_due_date || ""
+    }));
+
+    downloadCSV("Sales_Records.csv", rows);
+}
     
     // SAVE BUSINESS SETTINGS
 async function saveBusinessSettings(event) {
