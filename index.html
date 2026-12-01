@@ -3595,70 +3595,46 @@ async function generateMonthlyReport() {
 
     const message = document.getElementById("reportsMessage");
 
+    message.textContent = "Generating monthly report...";
+
     try {
 
-        const { data: { user }, error: userError } =
-            await supabaseClient.auth.getUser();
-
-        if (userError) throw userError;
-        if (!user) throw new Error("Please log in again.");
-
-        const { data: business, error: businessError } =
-            await supabaseClient
-                .from("businesses")
-                .select("id")
-                .eq("owner_id", user.id)
-                .single();
-
-        if (businessError) throw businessError;
-
-        const { data: subscription, error: subscriptionError } =
-            await supabaseClient
-                .from("business_subscriptions")
-                .select("plan_id, status, expires_at")
-                .eq("business_id", business.id)
-                .maybeSingle();
-
-        if (subscriptionError) throw subscriptionError;
-
-        if (
-            !subscription ||
-            !["pro", "business"].includes(subscription.plan_id) ||
-            subscription.status !== "active" ||
-            !subscription.expires_at ||
-            new Date(subscription.expires_at) <= new Date()
-        ) {
-            throw new Error(
-                "Monthly reports require an active Pro or Business subscription."
-            );
-        }
-
-        const today = new Date();
-
-        const firstDay = new Date(
-            today.getFullYear(),
-            today.getMonth(),
-            1
+        const { data: report, error } = await supabaseClient.rpc(
+            "generate_monthly_business_report"
         );
 
-        const formatDate = date =>
-            date.getFullYear() + "-" +
-            String(date.getMonth() + 1).padStart(2, "0") + "-" +
-            String(date.getDate()).padStart(2, "0");
+        if (error) throw error;
+        if (!report) throw new Error("No report data returned.");
 
         document.getElementById("reportStartDate").value =
-            formatDate(firstDay);
+            report.Start_Date;
 
         document.getElementById("reportEndDate").value =
-            formatDate(today);
+            report.End_Date;
 
-        await generateReports();
+        document.getElementById("reportTotalSales").textContent =
+            "NLe " + Number(report.Total_Sales || 0).toFixed(2);
+
+        document.getElementById("reportTotalExpenses").textContent =
+            "NLe " + Number(report.Total_Expenses || 0).toFixed(2);
+
+        document.getElementById("reportTotalProfit").textContent =
+            "NLe " + Number(report.Profit || 0).toFixed(2);
+
+        document.getElementById("reportTransactions").textContent =
+            report.Sales_Transactions || 0;
+
+        message.textContent =
+            "Monthly report generated successfully for " +
+            report.Start_Date + " to " + report.End_Date + ".";
 
     } catch (error) {
-        message.textContent = error.message;
+
+        message.textContent = "Error: " + error.message;
+        console.error("Monthly report error:", error);
+
     }
 }
-
     // OPEN DATA EXPORT CENTRE
 async function openDataExport() {
 
