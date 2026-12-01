@@ -3919,6 +3919,41 @@ async function exportInventory(businessId) {
 
     downloadCSV("Inventory_Records.csv", rows);
 }
+
+    // EXPORT EXPENSE RECORDS
+async function exportExpenses(businessId) {
+
+    const { data: expenses, error } = await supabaseClient
+        .from("expenses")
+        .select(`
+            expense_date,
+            expense_name,
+            category,
+            amount,
+            payment_method,
+            description
+        `)
+        .eq("business_id", businessId)
+        .order("expense_date", { ascending: false });
+
+    if (error) throw error;
+
+    if (!expenses || expenses.length === 0) {
+        alert("No expense records found.");
+        return;
+    }
+
+    const rows = expenses.map(expense => ({
+        Expense_Date: expense.expense_date,
+        Expense_Name: expense.expense_name || "Expense",
+        Category: expense.category || "",
+        Amount: Number(expense.amount || 0).toFixed(2),
+        Payment_Method: expense.payment_method || "",
+        Description: expense.description || ""
+    }));
+
+    downloadCSV("Expense_Records.csv", rows);
+}
     
     // SAVE BUSINESS SETTINGS
 async function saveBusinessSettings(event) {
