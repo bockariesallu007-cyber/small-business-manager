@@ -4019,6 +4019,50 @@ async function exportFinancialReport(businessId) {
 
     downloadCSV("Financial_Report.csv", rows);
 }
+
+    // CONNECT DATA EXPORT BUTTONS
+async function exportBusinessData(type) {
+
+    const message = document.getElementById("dataExportMessage");
+
+    message.textContent = "Preparing your download...";
+
+    try {
+        const businessId = await checkDataExportAccess();
+
+        switch (type) {
+
+            case "customers":
+                await exportCustomers(businessId);
+                break;
+
+            case "sales":
+                await exportSales(businessId);
+                break;
+
+            case "products":
+                await exportInventory(businessId);
+                break;
+
+            case "expenses":
+                await exportExpenses(businessId);
+                break;
+
+            case "financial":
+                await exportFinancialReport(businessId);
+                break;
+
+            default:
+                throw new Error("Invalid export category.");
+        }
+
+        message.textContent = "Export completed successfully.";
+
+    } catch (error) {
+        console.error("Data export error:", error);
+        message.textContent = "Export failed: " + error.message;
+    }
+}
     
     // SAVE BUSINESS SETTINGS
 async function saveBusinessSettings(event) {
