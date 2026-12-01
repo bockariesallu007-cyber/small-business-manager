@@ -4020,7 +4020,7 @@ async function exportFinancialReport(businessId) {
     downloadCSV("Financial_Report.csv", rows);
 }
 
-    // CONNECT DATA EXPORT BUTTONS
+    // CONNECT DATA EXPORT BUTTONS TO SECURE SUPABASE FUNCTION
 async function exportBusinessData(type) {
 
     const message = document.getElementById("dataExportMessage");
@@ -4028,38 +4028,143 @@ async function exportBusinessData(type) {
     message.textContent = "Preparing your download...";
 
     try {
-        const businessId = await checkDataExportAccess();
 
-        switch (type) {
+        let startDate = null;
+        let endDate = null;
 
-            case "customers":
-                await exportCustomers(businessId);
-                break;
+        if (type === "financial") {
 
-            case "sales":
-                await exportSales(businessId);
-                break;
+            startDate =
+                document.getElementById("reportStartDate").value;
 
-            case "products":
-                await exportInventory(businessId);
-                break;
+            endDate =
+                document.getElementById("reportEndDate").value;
 
-            case "expenses":
-                await exportExpenses(businessId);
-                break;
+            if (!startDate || !endDate) {
+                throw new Error(
+                    "Please select both start and end dates in Reports first."
+                );
+            }
 
-            case "financial":
-                await exportFinancialReport(businessId);
-                break;
-
-            default:
-                throw new Error("Invalid export category.");
+            if (startDate > endDate) {
+                throw new Error(
+                    "Start date cannot be after end date."
+                );
+            }
         }
+
+        // CALL SECURE DATABASE FUNCTION
+        const { data, error } = await supabaseClient.rpc(
+            "export_business_data",
+            {
+                p_export_type: type,
+                p_start_date: startDate,
+                p_end_date: endDate
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+            alert("There are no records available to export.");
+            message.textContent = "No records found.";
+            return;
+        }
+
+        let rows = [];
+
+        // FORMAT SALES RECORDS
+        if (type === "sales") {
+
+            rows = data.map(sale => ({
+                Sale_ID: sale.id,
+                Sale_Date: sale.sale_date,
+                Customer: sale.customer?.customer_name || "Walk-in Customer",
+                Customer_Phone: sale.customer?.phone || "",
+                Products: (sale.sale_items || [])
+                    .map(item =>
+                        item.product_name + " (Qty: " + item.quantity + ")"
+                    )
+                    .join("; "),
+                Total_Amount: Number(sale.total_amount || 0).toFixed(2),
+                Amount_Paid: Number(sale.amount_paid || 0).toFixed(2),
+                Outstanding_Balance: Math.max(
+                    0,
+                    Number(sale.total_amount || 0) -
+                    Number(sale.amount_paid || 0)
+                ).toFixed(2),
+                Payment_Method: sale.payment_method || "",
+                Status: sale.status || "",
+                Repayment_Due_Date: sale.repayment_due_date || ""
+            }));
+        }
+
+        // FORMAT INVENTORY RECORDS
+        else if (type === "products") {
+
+            rows = data.map(product => ({
+                Product_Name: product.product_name,
+                Product_Code: product.product_code || "",
+                Category: product.category || "",
+                Purchase_Price: Number(product.purchase_price || 0).toFixed(2),
+                Selling_Price: Number(product.selling_price || 0).toFixed(2),
+                Quantity: product.quantity,
+                Low_Stock_Level: product.low_stock_level
+            }));
+        }
+
+        // FORMAT EXPENSE RECORDS
+        else if (type === "expenses") {
+
+            rows = data.map(expense => ({
+                Expense_Date: expense.expense_date,
+                Expense_Name: expense.expense_name || "Expense",
+                Category: expense.category || "",
+                Amount: Number(expense.amount || 0).toFixed(2),
+                Payment_Method: expense.payment_method || "",
+                Description: expense.description || ""
+            }));
+        }
+
+        // FORMAT FINANCIAL REPORT
+        else if (type === "financial") {
+
+            rows = data.map(report => ({
+                Start_Date: report.Start_Date,
+                End_Date: report.End_Date,
+                Total_Sales: Number(report.Total_Sales || 0).toFixed(2),
+                Total_Expenses: Number(report.Total_Expenses || 0).toFixed(2),
+                Profit: Number(report.Profit || 0).toFixed(2),
+                Sales_Transactions: report.Sales_Transactions,
+                Currency: report.Currency
+            }));
+        }
+
+        // CUSTOMER RECORDS
+        else if (type === "customers") {
+            rows = data;
+        }
+
+        else {
+            throw new Error("Invalid export category.");
+        }
+
+        const filenames = {
+            customers: "Customers_Records.csv",
+            sales: "Sales_Records.csv",
+            products: "Inventory_Records.csv",
+            expenses: "Expense_Records.csv",
+            financial: "Financial_Report.csv"
+        };
+
+        downloadCSV(filenames[type], rows);
 
         message.textContent = "Export completed successfully.";
 
     } catch (error) {
-        console.error("Data export error:", error);
+
+        console.error("Secure export error:", error);
+
         message.textContent = "Export failed: " + error.message;
     }
 }
