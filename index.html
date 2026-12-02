@@ -98,10 +98,81 @@ header p {
     justify-content: center;
 }
 
+/* PROFESSIONAL DASHBOARD SUMMARY CARDS */
+
 .dashboard {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.summary-card {
+    position: relative;
+    background: #ffffff;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #e5edf5;
+    box-shadow: 0 4px 14px rgba(0, 40, 90, 0.06);
+    min-width: 0;
+    height: auto;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 20px rgba(0, 40, 90, 0.11);
+}
+
+.summary-icon {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 23px;
+    margin-bottom: 17px;
+    background: #eef5ff;
+}
+
+.summary-card h3 {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0 0 10px;
+}
+
+.summary-card .amount {
+    font-size: 24px;
+    font-weight: 750;
+    color: #17324d;
+    overflow-wrap: anywhere;
+}
+
+.summary-caption {
+    color: #94a3b8;
+    font-size: 12px;
+    margin: 9px 0 0;
+}
+
+.sales-card {
+    border-top: 4px solid #075aaa;
+}
+
+.expenses-card {
+    border-top: 4px solid #e58a22;
+}
+
+.profit-card {
+    border-top: 4px solid #16a36a;
+}
+
+.products-card {
+    border-top: 4px solid #8254c7;
+}
+
+.stock-card {
+    border-top: 4px solid #0d9488;
 }
 
 .card {
@@ -192,11 +263,11 @@ footer {
 
 @media (min-width: 700px) {
     .dashboard {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .menu {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
     }
 }
 
@@ -832,31 +903,42 @@ html, body {
     </div>
 </section>
 
-    <section class="dashboard">
+   <section class="dashboard">
 
-       <div class="card">
-    <h3>Today's Sales</h3>
-    <div class="amount" id="todaySales">NLe 0.00</div>
-</div>
-       <div class="card">
-    <h3>Today's Expenses</h3>
-    <div class="amount" id="todayExpenses">NLe 0.00</div>
-</div>
+    <div class="card summary-card sales-card">
+        <div class="summary-icon">💰</div>
+        <h3>Today's Sales</h3>
+        <div class="amount" id="todaySales">NLe 0.00</div>
+        <p class="summary-caption">Total sales today</p>
+    </div>
 
-<div class="card">
-    <h3>Today's Profit</h3>
-    <div class="amount" id="todayProfit">NLe 0.00</div>
-</div>
+    <div class="card summary-card expenses-card">
+        <div class="summary-icon">💸</div>
+        <h3>Today's Expenses</h3>
+        <div class="amount" id="todayExpenses">NLe 0.00</div>
+        <p class="summary-caption">Total expenses today</p>
+    </div>
 
-<div class="card">
-    <h3>Total Products</h3>
-<div class="amount" id="totalProducts">0</div>
-</div>
+    <div class="card summary-card profit-card">
+        <div class="summary-icon">📈</div>
+        <h3>Today's Profit</h3>
+        <div class="amount" id="todayProfit">NLe 0.00</div>
+        <p class="summary-caption">Today's business profit</p>
+    </div>
 
-<div class="card">
-    <h3>Total Stock Units</h3>
-    <div class="amount" id="totalStockUnits">0</div>
-</div>
+    <div class="card summary-card products-card">
+        <div class="summary-icon">📦</div>
+        <h3>Total Products</h3>
+        <div class="amount" id="totalProducts">0</div>
+        <p class="summary-caption">Products in inventory</p>
+    </div>
+
+    <div class="card summary-card stock-card">
+        <div class="summary-icon">🏬</div>
+        <h3>Total Stock Units</h3>
+        <div class="amount" id="totalStockUnits">0</div>
+        <p class="summary-caption">Available stock quantity</p>
+    </div>
 
 </section>
 
