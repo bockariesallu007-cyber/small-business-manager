@@ -175,6 +175,60 @@ header p {
     border-top: 4px solid #0d9488;
 }
 
+    /* LOW STOCK ALERT PANEL */
+
+.low-stock-card {
+    background: #ffffff;
+    padding: 22px;
+    margin-top: 18px;
+    border: 1px solid #e5edf5;
+    border-left: 5px solid #e58a22;
+    border-radius: 15px;
+    box-shadow: 0 4px 14px rgba(0, 40, 90, 0.06);
+}
+
+.low-stock-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 15px;
+}
+
+.low-stock-icon {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff4e5;
+    border-radius: 12px;
+    font-size: 23px;
+}
+
+.low-stock-heading h3 {
+    margin: 0 0 5px;
+    color: #17324d;
+    font-size: 17px;
+}
+
+.low-stock-heading p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+#lowStockAlertSummary {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#lowStockAlertList {
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
 /* MOBILE DASHBOARD LAYOUT */
 @media (max-width: 699px) {
     .dashboard {
@@ -973,9 +1027,16 @@ html, body {
 </section>
 
 <!-- LOW STOCK ALERTS -->
-<section class="card" id="lowStockAlertCard" style="margin-top:18px;">
+<section class="card low-stock-card" id="lowStockAlertCard">
 
-    <h3>⚠️ Low Stock Alerts</h3>
+    <div class="low-stock-heading">
+        <div class="low-stock-icon">⚠️</div>
+
+        <div>
+            <h3>Low Stock Alerts</h3>
+            <p>Monitor products that need restocking.</p>
+        </div>
+    </div>
 
     <p id="lowStockAlertSummary">
         Stock alerts will appear here.
@@ -986,7 +1047,6 @@ html, body {
     </ul>
 
 </section>
-
 <section class="menu">
 
     <div class="menu-card">
