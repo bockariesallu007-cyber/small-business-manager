@@ -175,6 +175,36 @@ header p {
     border-top: 4px solid #0d9488;
 }
 
+/* MOBILE DASHBOARD LAYOUT */
+@media (max-width: 699px) {
+    .dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .summary-card {
+        padding: 15px;
+    }
+
+    .summary-card .amount {
+        font-size: 19px;
+    }
+
+    .welcome {
+        padding: 20px;
+    }
+
+    .welcome h2 {
+        font-size: 21px;
+    }
+
+    .welcome-icon {
+        min-width: 60px;
+        height: 60px;
+        font-size: 35px;
+    }
+}
+    
 .card {
     background: white;
     padding: 20px;
