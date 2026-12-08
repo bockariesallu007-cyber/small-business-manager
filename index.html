@@ -5954,7 +5954,7 @@ async function loadDashboardStats(businessId) {
 // LOAD LOW STOCK ALERTS
 async function loadLowStockAlerts(businessId) {
     const summary = document.getElementById("lowStockAlertSummary");
-    const alertList = document.getElementById("lowStockAlertList");
+    const chart = document.getElementById("lowStockChart");
 
     try {
         const { data: products, error } = await supabaseClient
@@ -5970,10 +5970,12 @@ async function loadLowStockAlerts(businessId) {
             Number(product.low_stock_level ?? 5)
         );
 
-        alertList.innerHTML = "";
+        chart.innerHTML = "";
 
         if (lowStockProducts.length === 0) {
             summary.textContent = "✅ All products have sufficient stock.";
+            chart.innerHTML =
+                '<p class="low-stock-empty">No low-stock products to display.</p>';
             return;
         }
 
@@ -5981,18 +5983,59 @@ async function loadLowStockAlerts(businessId) {
             "⚠️ " + lowStockProducts.length +
             " product(s) need restocking.";
 
+        const maxQuantity = Math.max(
+            1,
+            ...lowStockProducts.map(product =>
+                Number(product.quantity || 0)
+            )
+        );
+
         lowStockProducts.forEach(product => {
-            const item = document.createElement("li");
+            const quantity = Math.max(
+                0,
+                Number(product.quantity || 0)
+            );
 
-            item.textContent =
-                product.product_name + " — " +
-                product.quantity + " remaining";
+            const threshold = Math.max(
+                1,
+                Number(product.low_stock_level ?? 5)
+            );
 
-            alertList.appendChild(item);
+            const barHeight = Math.max(
+                4,
+                (quantity / maxQuantity) * 140
+            );
+
+            const severityClass =
+                quantity <= threshold / 2 ? "critical" : "warning";
+
+            const column = document.createElement("div");
+            column.className = "low-stock-column";
+
+            const quantityLabel = document.createElement("div");
+            quantityLabel.className = "low-stock-quantity";
+            quantityLabel.textContent = quantity;
+
+            const track = document.createElement("div");
+            track.className = "low-stock-bar-track";
+
+            const bar = document.createElement("div");
+            bar.className = "low-stock-bar " + severityClass;
+            bar.style.height = barHeight + "px";
+
+            track.appendChild(bar);
+
+            const label = document.createElement("div");
+            label.className = "low-stock-product";
+            label.textContent = product.product_name;
+
+            column.append(quantityLabel, track, label);
+            chart.appendChild(column);
         });
 
     } catch (error) {
         summary.textContent = "Unable to load stock alerts.";
+        chart.innerHTML = "";
         console.error("Low stock alert error:", error);
     }
 }
