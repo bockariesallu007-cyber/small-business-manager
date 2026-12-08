@@ -1042,6 +1042,99 @@ html, body {
         grid-template-columns: 1fr;
     }
 }
+
+   /* INVENTORY CHARTS */
+#dashboardSection .inventory-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 22px;
+}
+
+#dashboardSection .inventory-chart-card {
+    background: #ffffff;
+    border: 1px solid #dbe4ed;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 18px rgba(7, 90, 170, 0.08);
+    min-width: 0;
+}
+
+#dashboardSection .inventory-chart-card h3 {
+    color: #075aaa;
+    font-size: 17px;
+    margin: 0 0 8px;
+}
+
+#dashboardSection .inventory-chart-card p {
+    color: #667085;
+    font-size: 13px;
+    margin: 0 0 18px;
+}
+
+#dashboardSection .inventory-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    min-height: 220px;
+    overflow-x: auto;
+    padding: 15px 5px 5px;
+    border-bottom: 1px solid #dbe4ed;
+}
+
+@media (max-width: 600px) {
+    #dashboardSection .inventory-charts {
+        grid-template-columns: 1fr;
+    }
+} 
+
+/* INVENTORY CHART COLUMNS */
+#dashboardSection .inventory-chart-column {
+    flex: 0 0 75px;
+    height: 210px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+#dashboardSection .inventory-chart-column strong {
+    color: #344054;
+    font-size: 13px;
+}
+
+#dashboardSection .inventory-chart-track {
+    width: 36px;
+    height: 150px;
+    display: flex;
+    align-items: flex-end;
+    background: #f0f3f7;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+#dashboardSection .inventory-chart-bar {
+    width: 100%;
+    min-height: 4px;
+    border-radius: 7px 7px 0 0;
+}
+
+#dashboardSection .category-bar {
+    background: #075aaa;
+}
+
+#dashboardSection .stock-bar {
+    background: #16a36a;
+}
+
+#dashboardSection .inventory-chart-column span {
+    width: 100%;
+    color: #667085;
+    font-size: 11px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
     
 </style>
 
@@ -1219,6 +1312,25 @@ html, body {
         <h3>Total Stock Units</h3>
         <div class="amount" id="totalStockUnits">0</div>
         <p class="summary-caption">Available stock quantity</p>
+    </div>
+
+</section>
+
+    <!-- INVENTORY CHARTS -->
+<section class="inventory-charts">
+
+    <!-- TOTAL PRODUCTS BY CATEGORY -->
+    <div class="card inventory-chart-card">
+        <h3>📦 Products by Category</h3>
+        <p>Number of products available in each category.</p>
+        <div id="productCategoryChart" class="inventory-chart"></div>
+    </div>
+
+    <!-- TOTAL STOCK UNITS BY PRODUCT -->
+    <div class="card inventory-chart-card">
+        <h3>🏬 Stock Units by Product</h3>
+        <p>Available stock quantity for each product.</p>
+        <div id="stockUnitsChart" class="inventory-chart"></div>
     </div>
 
 </section>
@@ -5903,7 +6015,7 @@ async function loadDashboardStats(businessId) {
         const { data: products, count, error: productsError } =
             await supabaseClient
                 .from("products")
-                .select("quantity", { count: "exact" })
+                .select("product_name, category, quantity", { count: "exact" })
                 .eq("business_id", businessId);
 
         if (productsError) throw productsError;
@@ -5941,16 +6053,118 @@ async function loadDashboardStats(businessId) {
         document.getElementById("totalProducts").textContent =
             count || 0;
 
-        document.getElementById("totalStockUnits").textContent =
-            totalStockUnits;
+      document.getElementById("totalProducts").textContent =
+    count || 0;
 
-        // LOAD LOW STOCK ALERTS
-        await loadLowStockAlerts(businessId);
+document.getElementById("totalStockUnits").textContent =
+    totalStockUnits;
 
-    } catch (error) {
-        console.error("Dashboard statistics error:", error.message);
+// LOAD INVENTORY CHARTS
+renderInventoryCharts(products || []);
+
+// RENDER INVENTORY CHARTS
+function renderInventoryCharts(products) {
+    const categoryChart = document.getElementById("productCategoryChart");
+    const stockChart = document.getElementById("stockUnitsChart");
+
+    if (!categoryChart || !stockChart) return;
+
+    categoryChart.innerHTML = "";
+    stockChart.innerHTML = "";
+
+    if (!products || products.length === 0) {
+        categoryChart.textContent = "No products available.";
+        stockChart.textContent = "No stock available.";
+        return;
     }
+
+    // COUNT PRODUCTS BY CATEGORY
+    const categories = {};
+
+    products.forEach(product => {
+        const category = String(product.category || "Uncategorized").trim()
+            || "Uncategorized";
+
+        categories[category] = (categories[category] || 0) + 1;
+    });
+
+    const categoryEntries = Object.entries(categories);
+    const maxCategoryCount = Math.max(
+        1,
+        ...categoryEntries.map(item => item[1])
+    );
+
+    categoryEntries.forEach(([category, count]) => {
+        const column = document.createElement("div");
+        column.className = "inventory-chart-column";
+
+        const value = document.createElement("strong");
+        value.textContent = count;
+
+        const track = document.createElement("div");
+        track.className = "inventory-chart-track";
+
+        const bar = document.createElement("div");
+        bar.className = "inventory-chart-bar category-bar";
+        bar.style.height =
+            Math.max(4, (count / maxCategoryCount) * 150) + "px";
+
+        track.appendChild(bar);
+
+        const label = document.createElement("span");
+        label.textContent = category;
+
+        column.append(value, track, label);
+        categoryChart.appendChild(column);
+    });
+
+    // STOCK UNITS BY PRODUCT
+    const sortedProducts = [...products].sort(
+        (a, b) => Number(b.quantity || 0) - Number(a.quantity || 0)
+    );
+
+    const maxStock = Math.max(
+        1,
+        ...sortedProducts.map(product =>
+            Number(product.quantity || 0)
+        )
+    );
+
+    sortedProducts.forEach(product => {
+        const quantity = Math.max(0, Number(product.quantity || 0));
+
+        const column = document.createElement("div");
+        column.className = "inventory-chart-column";
+
+        const value = document.createElement("strong");
+        value.textContent = quantity;
+
+        const track = document.createElement("div");
+        track.className = "inventory-chart-track";
+
+        const bar = document.createElement("div");
+        bar.className = "inventory-chart-bar stock-bar";
+        bar.style.height =
+            Math.max(4, (quantity / maxStock) * 150) + "px";
+
+        track.appendChild(bar);
+
+        const label = document.createElement("span");
+        label.textContent = product.product_name || "Unnamed product";
+
+        column.append(value, track, label);
+        stockChart.appendChild(column);
+    });
 }
+        
+// LOAD LOW STOCK ALERTS
+await loadLowStockAlerts(businessId);
+
+} catch (error) {
+    console.error("Dashboard statistics error:", error.message);
+}
+}
+
 // LOAD LOW STOCK ALERTS
 async function loadLowStockAlerts(businessId) {
     const summary = document.getElementById("lowStockAlertSummary");
