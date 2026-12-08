@@ -212,7 +212,7 @@ header p {
     flex-shrink: 0;
 }
 
-.card.low-stock-card .low-stock-heading h3 {
+.card .low-stock-heading h3 {
     margin: 0 0 6px;
     color: #9a5700;
     font-size: 18px;
@@ -231,10 +231,71 @@ header p {
     line-height: 1.7;
 }
 
-#lowStockAlertList {
+/* LOW STOCK COLUMN CHART */
+#dashboardSection .low-stock-chart-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    padding: 10px 0 4px;
+}
+
+#dashboardSection .low-stock-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+    min-height: 220px;
+    min-width: 100%;
+    padding: 16px 8px 0;
+    border-bottom: 1px solid #eadfce;
+}
+
+#dashboardSection .low-stock-column {
+    flex: 1 0 70px;
+    max-width: 120px;
+    min-width: 70px;
+    height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+#dashboardSection .low-stock-quantity {
+    font-size: 13px;
+    font-weight: 700;
     color: #59452c;
-    font-size: 14px;
-    line-height: 1.9;
+}
+
+#dashboardSection .low-stock-bar-track {
+    width: 34px;
+    height: 140px;
+    display: flex;
+    align-items: flex-end;
+    background: #f0eee9;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#dashboardSection .low-stock-bar {
+    width: 100%;
+    min-height: 4px;
+    border-radius: 8px 8px 0 0;
+}
+
+#dashboardSection .low-stock-bar.critical {
+    background: #dc3545;
+}
+
+#dashboardSection .low-stock-bar.warning {
+    background: #f59e0b;
+}
+
+#dashboardSection .low-stock-product {
+    width: 100%;
+    font-size: 12px;
+    color: #806b50;
+    text-align: center;
+    overflow-wrap: anywhere;
 }
 
 /* MOBILE DASHBOARD LAYOUT */
@@ -1178,9 +1239,9 @@ html, body {
         Stock alerts will appear here.
     </p>
 
-    <ul id="lowStockAlertList"
-        style="padding-left:20px;margin-bottom:0;">
-    </ul>
+  <div class="low-stock-chart-wrapper">
+    <div id="lowStockChart" class="low-stock-chart"></div>
+</div>
 
 </section>
 <section class="menu">
