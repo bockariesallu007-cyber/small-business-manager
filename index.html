@@ -704,6 +704,18 @@ html, body {
     gap: 18px;
 }
 
+@media (max-width: 900px) {
+    #dashboardSection .dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    #dashboardSection .dashboard {
+        grid-template-columns: 1fr;
+    }
+}
+
 #dashboardSection .dashboard > .card,
 #dashboardSection #lowStockAlertCard {
     background: white !important;
@@ -850,6 +862,12 @@ html, body {
 @media (max-width: 360px) {
     #dashboardSection .dashboard,
     #dashboardSection .menu {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    #dashboardSection .dashboard {
         grid-template-columns: 1fr;
     }
 }
