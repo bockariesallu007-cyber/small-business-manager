@@ -716,28 +716,50 @@ html, body {
     }
 }
 
-#dashboardSection .dashboard > .card,
-#dashboardSection #lowStockAlertCard {
-    background: white !important;
-    border: 1px solid var(--border) !important;
-    border-radius: var(--radius) !important;
-    box-shadow: var(--shadow) !important;
-}
-
 #dashboardSection .dashboard > .card {
-    padding: 24px 18px !important;
-    min-height: 140px;
+    padding: 24px 20px !important;
+    min-height: 165px;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: flex-start;
+    gap: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#dashboardSection .dashboard > .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08) !important;
+}
+
+#dashboardSection .summary-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf4fc;
+    border-radius: 12px;
+    font-size: 22px;
 }
 
 #dashboardSection .dashboard > .card h3 {
     color: var(--muted) !important;
+    font-size: 14px;
+    margin: 4px 0 0;
 }
 
 #dashboardSection .dashboard > .card .amount {
     color: var(--primary) !important;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0;
+}
+
+#dashboardSection .summary-caption {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
 }
 
 #dashboardSection .menu {
