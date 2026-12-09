@@ -2771,6 +2771,52 @@ html, body {
 <script>
 let isRegistering = false;
 
+    // APP BROWSER BACK BUTTON NAVIGATION
+function captureAppView() {
+    const elements = document.querySelectorAll(
+        "main.container, [id$='Section']"
+    );
+
+    const snapshot = {};
+
+    elements.forEach(element => {
+        snapshot[element.id || "main.container"] =
+            element.style.display;
+    });
+
+    return snapshot;
+}
+
+function saveAppNavigation() {
+    history.pushState(
+        {
+            appNavigation: true,
+            snapshot: captureAppView()
+        },
+        "",
+        window.location.pathname + window.location.search
+    );
+}
+
+// RESTORE PREVIOUS APP SECTION
+window.addEventListener("popstate", function(event) {
+    if (!event.state || !event.state.appNavigation) {
+        return;
+    }
+
+    const snapshot = event.state.snapshot;
+
+    document.querySelectorAll(
+        "main.container, [id$='Section']"
+    ).forEach(element => {
+        const key = element.id || "main.container";
+
+        if (Object.prototype.hasOwnProperty.call(snapshot, key)) {
+            element.style.display = snapshot[key];
+        }
+    });
+});
+
     // CAPTURE AND SAVE AFFILIATE REFERRAL CODE
 (function captureReferralCode() {
     const urlParams = new URLSearchParams(window.location.search);
@@ -7464,6 +7510,8 @@ document.getElementById("saleCustomer")
     
 // OPEN SALES SECTION
 function openSales() {
+    saveAppNavigation();
+
     document.querySelector("main.container").style.display = "none";
     document.getElementById("salesSection").style.display = "block";
 }
@@ -7476,13 +7524,14 @@ function closeSales() {
 
 // OPEN SALES HISTORY
 function openSalesHistory() {
+    saveAppNavigation();
+
     document.querySelector("main.container").style.display = "none";
     document.getElementById("salesSection").style.display = "none";
     document.getElementById("salesHistorySection").style.display = "block";
 
     loadSalesHistory();
 }
-
 // CLOSE SALES HISTORY
 function closeSalesHistory() {
     document.getElementById("salesHistorySection").style.display = "none";
