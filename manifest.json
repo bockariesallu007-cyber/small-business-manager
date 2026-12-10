@@ -1,0 +1,19 @@
+{
+  "name": "Small Business Manager",
+  "short_name": "Business Manager",
+  "description": "Manage sales, inventory, expenses and business performance.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f5f8",
+  "theme_color": "#075aaa",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
