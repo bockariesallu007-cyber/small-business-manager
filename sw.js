@@ -1,4 +1,4 @@
-const CACHE_NAME = "small-business-manager-v1";
+const CACHE_NAME = "small-business-manager-v2";
 
 const APP_FILES = [
     "./",
@@ -7,7 +7,7 @@ const APP_FILES = [
     "./app-icon.svg"
 ];
 
-// INSTALL AND CACHE THE APP FILES
+// INSTALL AND CACHE APP FILES
 self.addEventListener("install", event => {
     event.waitUntil(
         caches.open(CACHE_NAME).then(cache => {
@@ -18,13 +18,16 @@ self.addEventListener("install", event => {
     self.skipWaiting();
 });
 
-// REMOVE OLD CACHES
+// ACTIVATE NEW VERSION AND REMOVE OLD CACHE
 self.addEventListener("activate", event => {
     event.waitUntil(
         caches.keys().then(cacheNames => {
             return Promise.all(
                 cacheNames
-                    .filter(name => name !== CACHE_NAME)
+                    .filter(name =>
+                        name.startsWith("small-business-manager-") &&
+                        name !== CACHE_NAME
+                    )
                     .map(name => caches.delete(name))
             );
         })
@@ -33,12 +36,49 @@ self.addEventListener("activate", event => {
     self.clients.claim();
 });
 
-// LOAD PAGES WITH OFFLINE SUPPORT
+// NETWORK FIRST FOR PAGES
 self.addEventListener("fetch", event => {
+    if (event.request.method !== "GET") return;
+
     if (event.request.mode === "navigate") {
         event.respondWith(
-            fetch(event.request).catch(() => {
-                return caches.match("./index.html");
+            fetch(event.request)
+                .then(response => {
+                    const copy = response.clone();
+
+                    caches.open(CACHE_NAME).then(cache => {
+                        cache.put("./index.html", copy);
+                    });
+
+                    return response;
+                })
+                .catch(async () => {
+                    return await caches.match("./index.html");
+                })
+        );
+
+        return;
+    }
+
+    // CACHE FIRST FOR APP FILES
+    const url = new URL(event.request.url);
+
+    if (url.origin === self.location.origin) {
+        event.respondWith(
+            caches.match(event.request).then(cachedResponse => {
+                if (cachedResponse) return cachedResponse;
+
+                return fetch(event.request).then(response => {
+                    if (response.ok) {
+                        const copy = response.clone();
+
+                        caches.open(CACHE_NAME).then(cache => {
+                            cache.put(event.request, copy);
+                        });
+                    }
+
+                    return response;
+                });
             })
         );
     }
