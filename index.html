@@ -8179,7 +8179,23 @@ async function restoreLoginSession() {
 }
 
 restoreLoginSession();
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./sw.js")
+            .then(function(registration) {
+                console.log(
+                    "App service worker registered:",
+                    registration.scope
+                );
+            })
+            .catch(function(error) {
+                console.error(
+                    "Service worker registration failed:",
+                    error
+                );
+            });
+    });
+}
 </script>
-
 </body>
 </html>
