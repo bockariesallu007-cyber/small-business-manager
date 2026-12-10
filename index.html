@@ -2771,7 +2771,7 @@ html, body {
 <script>
 let isRegistering = false;
 
-    // APP BROWSER BACK BUTTON NAVIGATION
+// APP BROWSER BACK BUTTON NAVIGATION
 function captureAppView() {
     const elements = document.querySelectorAll(
         "main.container, [id$='Section']"
@@ -2788,16 +2788,17 @@ function captureAppView() {
 }
 
 function saveAppNavigation() {
-    history.pushState(
-        {
-            appNavigation: true,
-            snapshot: captureAppView()
-        },
-        "",
-        window.location.pathname + window.location.search
-    );
+    setTimeout(() => {
+        history.pushState(
+            {
+                appNavigation: true,
+                snapshot: captureAppView()
+            },
+            "",
+            window.location.pathname + window.location.search
+        );
+    }, 0);
 }
-
 // RESTORE PREVIOUS APP SECTION
 window.addEventListener("popstate", function(event) {
     if (!event.state || !event.state.appNavigation) {
@@ -2817,18 +2818,15 @@ window.addEventListener("popstate", function(event) {
     });
 });
 
-    // CAPTURE AND SAVE AFFILIATE REFERRAL CODE
-(function captureReferralCode() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const referralCode = urlParams.get("ref");
-
-    if (referralCode && referralCode.trim()) {
-        localStorage.setItem(
-            "smallBusinessReferralCode",
-            referralCode.trim()
-        );
-    }
-})();
+// INITIALISE THE FIRST BROWSER HISTORY ENTRY
+history.replaceState(
+    {
+        appNavigation: true,
+        snapshot: captureAppView()
+    },
+    "",
+    window.location.pathname + window.location.search
+);
 
 function toggleAuth() {
     isRegistering = !isRegistering;
@@ -4278,6 +4276,8 @@ async function loadMyAffiliateWithdrawals() {
     
 // OPEN EXPENSES
 function openExpenses() {
+    saveAppNavigation();
+
     document.querySelector("main.container").style.display = "none";
     document.getElementById("salesSection").style.display = "none";
     document.getElementById("salesHistorySection").style.display = "none";
@@ -4295,6 +4295,8 @@ function closeExpenses() {
 
 // OPEN CUSTOMERS
 function openCustomers() {
+    saveAppNavigation();
+
     document.querySelector("main.container").style.display = "none";
     document.getElementById("salesSection").style.display = "none";
     document.getElementById("salesHistorySection").style.display = "none";
@@ -4313,6 +4315,8 @@ function closeCustomers() {
 
 // OPEN SUPPLIERS
 function openSuppliers() {
+    saveAppNavigation();
+
     document.querySelector("main.container").style.display = "none";
     document.getElementById("salesSection").style.display = "none";
     document.getElementById("salesHistorySection").style.display = "none";
@@ -4332,6 +4336,8 @@ function closeSuppliers() {
 
 // OPEN REPORTS
 async function openReports() {
+
+    saveAppNavigation();
 
     document.querySelector("main.container").style.display = "none";
     document.getElementById("salesSection").style.display = "none";
@@ -4388,7 +4394,6 @@ async function openReports() {
         monthlyButton.style.display = "none";
     }
 }
-
 // GENERATE MONTHLY REPORT
 async function generateMonthlyReport() {
 
@@ -4479,6 +4484,7 @@ async function openDataExport() {
             return;
         }
 
+        saveAppNavigation();
         document.querySelector("main.container").style.display = "none";
 
         document.getElementById("salesSection").style.display = "none";
@@ -5012,6 +5018,8 @@ document.getElementById("settingsForm")
     
 // OPEN INVENTORY
 function openInventory() {
+    saveAppNavigation();
+
     document.querySelector("main.container").style.display = "none";
     document.getElementById("salesSection").style.display = "none";
     document.getElementById("salesHistorySection").style.display = "none";
@@ -7507,6 +7515,42 @@ document.getElementById("salePaymentMethod")
 
 document.getElementById("saleCustomer")
     .addEventListener("change", handleCreditCustomerSelection);
+
+    // OPEN RECEIPTS SECTION
+function openReceipts() {
+    saveAppNavigation();
+
+    document.querySelector("main.container").style.display = "none";
+
+    document.getElementById("salesSection").style.display = "none";
+    document.getElementById("salesHistorySection").style.display = "none";
+    document.getElementById("inventorySection").style.display = "none";
+    document.getElementById("expensesSection").style.display = "none";
+    document.getElementById("customersSection").style.display = "none";
+    document.getElementById("suppliersSection").style.display = "none";
+    document.getElementById("reportsSection").style.display = "none";
+    document.getElementById("dataExportSection").style.display = "none";
+    document.getElementById("settingsSection").style.display = "none";
+
+    document.getElementById("receiptsSection").style.display = "block";
+
+    loadReceiptSales();
+}
+
+    // OPEN SETTINGS SECTION
+function openSettings() {
+    saveAppNavigation();
+
+    document.querySelector("main.container").style.display = "none";
+
+    document.querySelectorAll(
+        "main.container, [id$='Section']"
+    ).forEach(section => {
+        section.style.display = "none";
+    });
+
+    document.getElementById("settingsSection").style.display = "block";
+}
     
 // OPEN SALES SECTION
 function openSales() {
