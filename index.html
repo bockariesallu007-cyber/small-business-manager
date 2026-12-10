@@ -2814,6 +2814,16 @@ async function handleAuth() {
 
             await checkBusinessProfile();
 
+            // SET DASHBOARD AS THE STARTING NAVIGATION PAGE
+history.replaceState(
+    {
+        appNavigation: true,
+        snapshot: captureAppView()
+    },
+    "",
+    window.location.pathname + window.location.search
+);
+
         } else {
             message.textContent =
                 "Account created. Please check your email if confirmation is required.";
@@ -8155,6 +8165,15 @@ async function restoreLoginSession() {
         document.getElementById("dashboardSection").style.display = "block";
 
         await checkBusinessProfile();
+
+        history.replaceState(
+    {
+        appNavigation: true,
+        snapshot: captureAppView()
+    },
+    "",
+    window.location.pathname + window.location.search
+);
     }
 }
 
