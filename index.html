@@ -3150,7 +3150,16 @@ async function loadCustomerPaymentDetails() {
     try {
         const { data, error } = await supabaseClient
             .from("payment_settings")
-            .select("*")
+           .select(`
+    id,
+    orange_money_name,
+    orange_money_number,
+    afrimoney_name,
+    afrimoney_number,
+    bank_name,
+    bank_account_name,
+    bank_account_number
+`)
             .eq("id", true)
             .single();
 
@@ -3440,7 +3449,16 @@ async function loadAdminPaymentSettings() {
     try {
         const { data, error } = await supabaseClient
             .from("payment_settings")
-            .select("*")
+          .select(`
+    id,
+    orange_money_name,
+    orange_money_number,
+    afrimoney_name,
+    afrimoney_number,
+    bank_name,
+    bank_account_name,
+    bank_account_number
+`)
             .eq("id", true)
             .single();
 
