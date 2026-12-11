@@ -3511,9 +3511,20 @@ async function saveAdminPaymentSettings() {
             throw new Error("Administrator access required.");
         }
 
-        const { error } = await supabaseClient
-            .from("payment_settings")
-            .upsert({
+      const { error } = await supabaseClient
+    .from("payment_settings")
+    .update({
+        orange_money_name: document.getElementById("orangeMoneyName").value.trim(),
+        orange_money_number: document.getElementById("orangeMoneyNumber").value.trim(),
+        afrimoney_name: document.getElementById("afrimoneyName").value.trim(),
+        afrimoney_number: document.getElementById("afrimoneyNumber").value.trim(),
+        bank_name: document.getElementById("bankName").value.trim(),
+        bank_account_name: document.getElementById("bankAccountName").value.trim(),
+        bank_account_number: document.getElementById("bankAccountNumber").value.trim(),
+        updated_by: user.id,
+        updated_at: new Date().toISOString()
+    })
+    .eq("id", true);
                 id: true,
                 orange_money_name: document.getElementById("orangeMoneyName").value.trim(),
                 orange_money_number: document.getElementById("orangeMoneyNumber").value.trim(),
